@@ -54,7 +54,7 @@
             {
               "id": "PHY-001",
               "shortDescription": {
-                "text": "电源网络走线载流温升或压降超标 (IPC-2152)"
+                "text": "电源网络走线载流温升或压降超标（保守载流曲线）"
               }
             },
             {
@@ -71,7 +71,7 @@
           "ruleId": "DFM-001",
           "level": "error",
           "message": {
-            "text": "网络 VBUS_5V 走线 trk_bad_vbus 线宽为 0.089mm (3.50mil)，低于 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 最小要求 0.127mm (5.0mil)。 建议：将该走线加宽至至少 0.127mm，或切换更高阶工艺规格。"
+            "text": "网络 VBUS_5V 走线 trk_bad_vbus 线宽为 0.089mm (3.50mil)，低于 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 最小要求 0.1mm (3.9mil)。 建议：将该走线加宽至至少 0.1mm，或切换更高阶工艺规格。"
           },
           "properties": {
             "category": "DFM",
@@ -81,7 +81,7 @@
               "trk_bad_vbus"
             ],
             "measuredValue": 0.089,
-            "limitValue": 0.127,
+            "limitValue": 0.1,
             "unit": "mm"
           }
         },
@@ -89,7 +89,7 @@
           "ruleId": "DFM-002",
           "level": "error",
           "message": {
-            "text": "层 1 上网络 'SIG_A' (trk_siga) 与 'SIG_B' (trk_sigb) 边缘间距仅 0.025mm，低于最小安全间距 0.127mm。 建议：推挤或重布其中一条走线，确保铜皮边缘间距 ≥ 0.127mm。"
+            "text": "层 1 上网络 'SIG_A' (trk_siga) 与 'SIG_B' (trk_sigb) 边缘间距仅 0.025mm，低于最小安全间距 0.1mm。 建议：推挤或重布其中一条走线，确保铜皮边缘间距 ≥ 0.1mm。"
           },
           "properties": {
             "category": "DFM",
@@ -100,7 +100,7 @@
               "trk_sigb"
             ],
             "measuredValue": 0.025,
-            "limitValue": 0.127,
+            "limitValue": 0.1,
             "unit": "mm"
           }
         },
@@ -108,7 +108,7 @@
           "ruleId": "DFM-003",
           "level": "error",
           "message": {
-            "text": "过孔 via_tiny (网络 GND) 钻孔 0.150mm / 外径 0.249mm / 焊环 0.050mm，不满足 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 要求（孔径≥0.3mm, 外径≥0.45mm, 焊环≥0.075mm）。 建议：将过孔调整为标准推荐规格（如 0.3mm 孔 / 0.6mm 外径）。"
+            "text": "过孔 via_tiny (网络 GND) 钻孔 0.150mm / 外径 0.249mm / 焊环 0.050mm，不满足 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 要求（孔径≥0.15mm, 外径≥0.25mm, 焊环≥0.05mm）。 建议：将过孔调整为标准推荐规格（如 0.3mm 孔 / 0.6mm 外径）。"
           },
           "properties": {
             "category": "DFM",
@@ -117,7 +117,7 @@
               "via_tiny"
             ],
             "measuredValue": 0.05,
-            "limitValue": 0.075,
+            "limitValue": 0.05,
             "unit": "mm"
           }
         },
@@ -183,7 +183,7 @@
           "ruleId": "PHY-001",
           "level": "error",
           "message": {
-            "text": "电源网络 'VBUS_5V' 最窄线宽 0.089mm，在 2A 负载下预估温升 359.3°C，直流压降 296.0mV（10°C 温升安全载流仅 0.41A）。 建议：将 'VBUS_5V' 主干走线加宽至 ≥ 0.9mm，或改用电源铺铜并增加过孔并联。"
+            "text": "电源网络 'VBUS_5V' 最窄线宽 0.089mm，在 2A 负载下预估温升 1736.1°C，直流压降 297.7mV（10°C 温升安全载流仅 0.21A）。 建议：将 'VBUS_5V' 主干走线加宽至 ≥ 0.9mm，或改用电源铺铜并增加过孔并联。"
           },
           "properties": {
             "category": "THERMAL",
@@ -191,7 +191,7 @@
             "entityIds": [
               "trk_bad_vbus"
             ],
-            "measuredValue": 359.3,
+            "measuredValue": 1736.1,
             "limitValue": 20,
             "unit": "°C"
           }

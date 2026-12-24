@@ -38,7 +38,7 @@
 <header>
   <div>
     <h1>eprj3-forge 硬件工程核验报告 · lipo-555-clean</h1>
-    <div class="sub">工艺规范：JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) | 生成时间：2026-12-24T10:27:23.369Z | 耗时：1.04 ms</div>
+    <div class="sub">工艺规范：JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) | 生成时间：2026-12-24T10:38:06.587Z | 耗时：1.14 ms</div>
   </div>
   <div class="score-box">
     <div class="score-num">100</div>
@@ -69,10 +69,10 @@
     <svg viewBox="-144 -144 2088 1488" preserveAspectRatio="xMidYMid meet">
       <rect x="0" y="0" width="1800" height="1200" fill="#0f291e" stroke="#facc15" stroke-width="8.352" rx="8" />
       <rect class="layer-bot" x="20" y="20" width="1760" height="1160" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-dasharray="12 8" stroke-width="2" />
-      <line class="layer-top" x1="220" y1="600" x2="650" y2="600" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBUS_5V | L1 | 0.813mm</title></line>
-<line class="layer-top" x1="650" y1="600" x2="740" y2="520" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBUS_5V | L1 | 0.813mm</title></line>
-<line class="layer-top" x1="650" y1="680" x2="1150" y2="680" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBAT | L1 | 0.813mm</title></line>
-<line class="layer-top" x1="1150" y1="680" x2="1230" y2="680" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBAT | L1 | 0.813mm</title></line>
+      <line class="layer-top" x1="220" y1="600" x2="650" y2="600" stroke="#ef4444" stroke-width="68" stroke-linecap="round"><title>VBUS_5V | L1 | 1.727mm</title></line>
+<line class="layer-top" x1="650" y1="600" x2="740" y2="520" stroke="#ef4444" stroke-width="68" stroke-linecap="round"><title>VBUS_5V | L1 | 1.727mm</title></line>
+<line class="layer-top" x1="650" y1="680" x2="1150" y2="680" stroke="#ef4444" stroke-width="68" stroke-linecap="round"><title>VBAT | L1 | 1.727mm</title></line>
+<line class="layer-top" x1="1150" y1="680" x2="1230" y2="680" stroke="#ef4444" stroke-width="68" stroke-linecap="round"><title>VBAT | L1 | 1.727mm</title></line>
 <line class="layer-top" x1="1150" y1="600" x2="1420" y2="600" stroke="#ef4444" stroke-width="10" stroke-linecap="round"><title>LED_PWM | L1 | 0.254mm</title></line>
       
       <g class="layer-via"><circle cx="760" cy="480" r="12" fill="#eab308" stroke="#fef08a" stroke-width="1.5" /><circle cx="760" cy="480" r="6" fill="#0b1120" /><title>Via GND (0.30/0.61mm)</title></g>
@@ -92,24 +92,24 @@
     <p style='color:#6ee7b7;'>未发现任何 DFM / 等效性 / 电热风险，工程已就绪！</p>
   </div>
 
-  <div class="card"><h2>电源网络 IPC-2152 载流温升与直流压降分析</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody><tr>
+  <div class="card"><h2>电源网络载流温升与直流压降分析（IPC-2221 曲线拟合，采用 IPC-2152 保留的保守内层曲线 k=0.024）</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody><tr>
         <td><code>VBUS_5V</code></td>
-        <td>0.813 mm</td>
+        <td>1.727 mm</td>
         <td>13.98 mm</td>
         <td>2 A</td>
-        <td>2.06 A</td>
-        <td>9.4 °C</td>
-        <td>17.6 mV</td>
+        <td>1.78 A</td>
+        <td>13.1 °C</td>
+        <td>8.4 mV</td>
         <td><span class="sev sev-info">PASS</span></td>
       </tr>
 <tr>
         <td><code>VBAT</code></td>
-        <td>0.813 mm</td>
+        <td>1.727 mm</td>
         <td>14.73 mm</td>
         <td>2 A</td>
-        <td>2.06 A</td>
-        <td>9.4 °C</td>
-        <td>18.5 mV</td>
+        <td>1.78 A</td>
+        <td>13.1 °C</td>
+        <td>8.9 mV</td>
         <td><span class="sev sev-info">PASS</span></td>
       </tr></tbody></table></div>
 

@@ -38,7 +38,7 @@
 <header>
   <div>
     <h1>eprj3-forge 硬件工程核验报告 · 4layer-usb-stm32</h1>
-    <div class="sub">工艺规范：JLCPCB 4-Layer 1oz JLC04161H-7628 Stackup (1.6mm) | 生成时间：2026-12-24T10:27:23.520Z | 耗时：1.25 ms</div>
+    <div class="sub">工艺规范：JLCPCB 4-Layer 1oz JLC04161H-7628 Stackup (1.6mm) | 生成时间：2026-12-24T10:38:06.733Z | 耗时：1.27 ms</div>
   </div>
   <div class="score-box">
     <div class="score-num">95</div>
@@ -90,19 +90,19 @@
         <td><span class="sev sev-warning">WARNING</span></td>
         <td><code>PHY-002</code></td>
         <td>SI</td>
-        <td><strong>#1 高速网络特性阻抗偏差超过 15%</strong><div class="msg">高速网络 'SPI_CLK' 在 JLCPCB 4-Layer 1oz JLC04161H-7628 Stackup (1.6mm) 叠层下（W=0.119mm, H=0.2104mm, Er=4.6）计算单端阻抗 Z0=77.45Ω，偏离目标 50Ω 达 54.9%。</div><div class="sug">建议：使用 4 层阻抗叠层（如 JLC04161H-7628）并按目标阻抗重算线宽/差分间距。</div></td>
-        <td>77.45Ω</td>
+        <td><strong>#1 高速网络特性阻抗偏差超过 15%</strong><div class="msg">高速网络 'SPI_CLK' 在 JLCPCB 4-Layer 1oz JLC04161H-7628 Stackup (1.6mm) 叠层下（W=0.119mm, H=0.2104mm, Er=4.4）计算单端阻抗 Z0=83.06Ω，偏离目标 50Ω 达 66.1%。</div><div class="sug">建议：使用 4 层阻抗叠层（如 JLC04161H-7628）并按目标阻抗重算线宽/差分间距。</div></td>
+        <td>83.06Ω</td>
       </tr></tbody></table>
   </div>
 
-  <div class="card"><h2>电源网络 IPC-2152 载流温升与直流压降分析</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody><tr>
+  <div class="card"><h2>电源网络载流温升与直流压降分析（IPC-2221 曲线拟合，采用 IPC-2152 保留的保守内层曲线 k=0.024）</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody><tr>
         <td><code>VCC_3V3</code></td>
         <td>0.508 mm</td>
         <td>15.24 mm</td>
         <td>0.8 A</td>
-        <td>1.46 A</td>
-        <td>2.5 °C</td>
-        <td>11.9 mV</td>
+        <td>0.73 A</td>
+        <td>12.2 °C</td>
+        <td>12.5 mV</td>
         <td><span class="sev sev-info">PASS</span></td>
       </tr></tbody></table></div>
 
@@ -110,27 +110,27 @@
         <td><code>USB_DP</code></td>
         <td>L1</td>
         <td>0.381 mm</td>
-        <td>46.92 Ω</td>
+        <td>49.39 Ω</td>
         <td>45 Ω</td>
-        <td>4.3%</td>
+        <td>9.8%</td>
         <td><span class="sev sev-info">PASS</span></td>
       </tr>
 <tr>
         <td><code>USB_DM</code></td>
         <td>L1</td>
         <td>0.381 mm</td>
-        <td>46.92 Ω</td>
+        <td>49.39 Ω</td>
         <td>45 Ω</td>
-        <td>4.3%</td>
+        <td>9.8%</td>
         <td><span class="sev sev-info">PASS</span></td>
       </tr>
 <tr>
         <td><code>SPI_CLK</code></td>
         <td>L1</td>
         <td>0.119 mm</td>
-        <td>77.45 Ω</td>
+        <td>83.06 Ω</td>
         <td>50 Ω</td>
-        <td>54.9%</td>
+        <td>66.1%</td>
         <td><span class="sev sev-warning">WARN</span></td>
       </tr></tbody></table></div>
 </main>
