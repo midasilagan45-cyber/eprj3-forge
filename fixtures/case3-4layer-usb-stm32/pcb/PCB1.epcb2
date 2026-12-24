@@ -1,0 +1,58 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","client":"eprj3forge0001","uuid":"pcb_c3","updateTime":1798000000000,"version":"1798000000000","editVersion":"2.3.0","user":{}}|
+{"type":"META","ticket":1,"id":"META"}||{"title":"PCB1"}|
+{"type":"RULE_TEMPLATE","ticket":2,"id":"RULE_TEMPLATE"}||{"name":"JLCPCB Capability(Four Layers Board)"}|
+{"type":"LAYER","ticket":3,"id":"[\"LAYER\",1]"}||{"layerId":1,"layerType":"TOP","layerName":"Top Layer","use":true}|
+{"type":"LAYER","ticket":4,"id":"[\"LAYER\",15]"}||{"layerId":15,"layerType":"INNER1","layerName":"Inner1 (GND)","use":true}|
+{"type":"LAYER","ticket":5,"id":"[\"LAYER\",16]"}||{"layerId":16,"layerType":"INNER2","layerName":"Inner2 (3V3)","use":true}|
+{"type":"LAYER","ticket":6,"id":"[\"LAYER\",2]"}||{"layerId":2,"layerType":"BOTTOM","layerName":"Bottom Layer","use":true}|
+{"type":"POLY","ticket":7,"id":"outline_c3"}||{"layerId":11,"width":10,"polyType":"BOARD_OUTLINE","path":["R",0,1600,2200,1600,0,0]}|
+{"type":"NET","ticket":8,"id":"[\"NET\",\"VCC_3V3\"]"}||{}|
+{"type":"NET","ticket":9,"id":"[\"NET\",\"GND\"]"}||{}|
+{"type":"NET","ticket":10,"id":"[\"NET\",\"USB_DP\"]"}||{"differentialName":"USB_DIFF","isPositiveNet":true}|
+{"type":"NET","ticket":11,"id":"[\"NET\",\"USB_DM\"]"}||{"differentialName":"USB_DIFF","isPositiveNet":false}|
+{"type":"NET","ticket":12,"id":"[\"NET\",\"SPI_CLK\"]"}||{}|
+{"type":"COMPONENT","ticket":20,"id":"p3_U1"}||{"layerId":1,"x":1100,"y":800,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U1","DeviceName":"{\"name\":\"STM32F405RGT6\",\"uuid\":\"dev_U1\"}"}}|
+{"type":"ATTR","ticket":21,"id":"p3_U1a1"}||{"parentId":"p3_U1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":22,"id":"p3_U1a2"}||{"parentId":"p3_U1","key":"Value","value":"STM32F405RGT6"}|
+{"type":"ATTR","ticket":23,"id":"p3_U1a3"}||{"parentId":"p3_U1","key":"Footprint","value":"fp_U1"}|
+{"type":"ATTR","ticket":24,"id":"p3_U1a4"}||{"parentId":"p3_U1","key":"LCSC Part","value":"C15742"}|
+{"type":"PAD_NET","ticket":25,"id":"[\"PAD_NET\",\"p3_U1\",\"1\",\"e1\"]"}||{"padNet":"VCC_3V3"}|
+{"type":"PAD_NET","ticket":26,"id":"[\"PAD_NET\",\"p3_U1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"PAD_NET","ticket":27,"id":"[\"PAD_NET\",\"p3_U1\",\"3\",\"e3\"]"}||{"padNet":"USB_DP"}|
+{"type":"PAD_NET","ticket":28,"id":"[\"PAD_NET\",\"p3_U1\",\"4\",\"e4\"]"}||{"padNet":"USB_DM"}|
+{"type":"PAD_NET","ticket":29,"id":"[\"PAD_NET\",\"p3_U1\",\"5\",\"e5\"]"}||{"padNet":"SPI_CLK"}|
+{"type":"COMPONENT","ticket":30,"id":"p3_J1"}||{"layerId":1,"x":250,"y":800,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_J1","DeviceName":"{\"name\":\"USB-C-16P\",\"uuid\":\"dev_J1\"}"}}|
+{"type":"ATTR","ticket":31,"id":"p3_J1a1"}||{"parentId":"p3_J1","key":"Designator","value":"J1"}|
+{"type":"ATTR","ticket":32,"id":"p3_J1a2"}||{"parentId":"p3_J1","key":"Value","value":"USB-C-16P"}|
+{"type":"ATTR","ticket":33,"id":"p3_J1a3"}||{"parentId":"p3_J1","key":"Footprint","value":"fp_J1"}|
+{"type":"ATTR","ticket":34,"id":"p3_J1a4"}||{"parentId":"p3_J1","key":"LCSC Part","value":"C165948"}|
+{"type":"PAD_NET","ticket":35,"id":"[\"PAD_NET\",\"p3_J1\",\"1\",\"e1\"]"}||{"padNet":"USB_DP"}|
+{"type":"PAD_NET","ticket":36,"id":"[\"PAD_NET\",\"p3_J1\",\"2\",\"e2\"]"}||{"padNet":"USB_DM"}|
+{"type":"PAD_NET","ticket":37,"id":"[\"PAD_NET\",\"p3_J1\",\"3\",\"e3\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":38,"id":"p3_U2"}||{"layerId":1,"x":1700,"y":800,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U2","DeviceName":"{\"name\":\"W25Q128JV\",\"uuid\":\"dev_U2\"}"}}|
+{"type":"ATTR","ticket":39,"id":"p3_U2a1"}||{"parentId":"p3_U2","key":"Designator","value":"U2"}|
+{"type":"ATTR","ticket":40,"id":"p3_U2a2"}||{"parentId":"p3_U2","key":"Value","value":"W25Q128JV"}|
+{"type":"ATTR","ticket":41,"id":"p3_U2a3"}||{"parentId":"p3_U2","key":"Footprint","value":"fp_U2"}|
+{"type":"ATTR","ticket":42,"id":"p3_U2a4"}||{"parentId":"p3_U2","key":"LCSC Part","value":"C97521"}|
+{"type":"PAD_NET","ticket":43,"id":"[\"PAD_NET\",\"p3_U2\",\"1\",\"e1\"]"}||{"padNet":"SPI_CLK"}|
+{"type":"PAD_NET","ticket":44,"id":"[\"PAD_NET\",\"p3_U2\",\"2\",\"e2\"]"}||{"padNet":"VCC_3V3"}|
+{"type":"PAD_NET","ticket":45,"id":"[\"PAD_NET\",\"p3_U2\",\"3\",\"e3\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":46,"id":"p3_C1"}||{"layerId":1,"x":1180,"y":840,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_C1","DeviceName":"{\"name\":\"100nF\",\"uuid\":\"dev_C1\"}"}}|
+{"type":"ATTR","ticket":47,"id":"p3_C1a1"}||{"parentId":"p3_C1","key":"Designator","value":"C1"}|
+{"type":"ATTR","ticket":48,"id":"p3_C1a2"}||{"parentId":"p3_C1","key":"Value","value":"100nF"}|
+{"type":"ATTR","ticket":49,"id":"p3_C1a3"}||{"parentId":"p3_C1","key":"Footprint","value":"fp_C1"}|
+{"type":"ATTR","ticket":50,"id":"p3_C1a4"}||{"parentId":"p3_C1","key":"LCSC Part","value":"C1525"}|
+{"type":"PAD_NET","ticket":51,"id":"[\"PAD_NET\",\"p3_C1\",\"1\",\"e1\"]"}||{"padNet":"VCC_3V3"}|
+{"type":"PAD_NET","ticket":52,"id":"[\"PAD_NET\",\"p3_C1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":53,"id":"p3_C2"}||{"layerId":1,"x":1760,"y":840,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_C2","DeviceName":"{\"name\":\"100nF\",\"uuid\":\"dev_C2\"}"}}|
+{"type":"ATTR","ticket":54,"id":"p3_C2a1"}||{"parentId":"p3_C2","key":"Designator","value":"C2"}|
+{"type":"ATTR","ticket":55,"id":"p3_C2a2"}||{"parentId":"p3_C2","key":"Value","value":"100nF"}|
+{"type":"ATTR","ticket":56,"id":"p3_C2a3"}||{"parentId":"p3_C2","key":"Footprint","value":"fp_C2"}|
+{"type":"ATTR","ticket":57,"id":"p3_C2a4"}||{"parentId":"p3_C2","key":"LCSC Part","value":"C1525"}|
+{"type":"PAD_NET","ticket":58,"id":"[\"PAD_NET\",\"p3_C2\",\"1\",\"e1\"]"}||{"padNet":"VCC_3V3"}|
+{"type":"PAD_NET","ticket":59,"id":"[\"PAD_NET\",\"p3_C2\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"LINE","ticket":60,"id":"t3_usbdp"}||{"netName":"USB_DP","layerId":1,"startX":250,"startY":820,"endX":1100,"endY":820,"width":15,"locked":false}|
+{"type":"LINE","ticket":61,"id":"t3_usbdm"}||{"netName":"USB_DM","layerId":1,"startX":250,"startY":780,"endX":1100,"endY":780,"width":15,"locked":false}|
+{"type":"LINE","ticket":62,"id":"t3_spiclk"}||{"netName":"SPI_CLK","layerId":1,"startX":1100,"startY":800,"endX":1700,"endY":800,"width":4.7,"locked":false}|
+{"type":"LINE","ticket":63,"id":"t3_3v3"}||{"netName":"VCC_3V3","layerId":1,"startX":1100,"startY":900,"endX":1700,"endY":900,"width":20,"locked":false}|
+{"type":"POUR","ticket":64,"id":"p3_gnd"}||{"netName":"GND","layerId":15,"name":"L2_GND","keepIsland":false,"path":[["R",20,1580,2160,1560,0,0]]}|

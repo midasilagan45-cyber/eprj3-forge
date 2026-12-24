@@ -1,0 +1,7 @@
+{"type":"DOCHEAD"}||{"docType":"SCH_PAGE","client":"eprj3forge0001","uuid":"sch_c4","updateTime":1798000000000,"version":"1798000000000","editVersion":"2.3.0","user":{}}|
+{"type":"META","ticket":1,"id":"META"}||{"title":"Sheet1"}|
+{"type":"COMPONENT","ticket":10,"id":"s4_u1"}||{"layerId":0,"x":500,"y":500,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U1","DeviceName":"{\"name\":\"ESP32-S3\",\"uuid\":\"dev_U1\"}"}}|
+{"type":"ATTR","ticket":11,"id":"s4_u1a1"}||{"parentId":"s4_u1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":12,"id":"s4_u1a2"}||{"parentId":"s4_u1","key":"Value","value":"ESP32-S3"}|
+{"type":"ATTR","ticket":13,"id":"s4_u1a3"}||{"parentId":"s4_u1","key":"Footprint","value":"fp_U1"}|
+{"type":"ATTR","ticket":14,"id":"s4_u1a4"}||{"parentId":"s4_u1","key":"LCSC Part","value":"C2913202"}|

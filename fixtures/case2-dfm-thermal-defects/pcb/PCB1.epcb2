@@ -1,0 +1,29 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","client":"eprj3forge0001","uuid":"pcb_c2","updateTime":1798000000000,"version":"1798000000000","editVersion":"2.3.0","user":{}}|
+{"type":"META","ticket":1,"id":"META"}||{"title":"PCB1"}|
+{"type":"RULE_TEMPLATE","ticket":2,"id":"RULE_TEMPLATE"}||{"name":"JLCPCB Capability(Two Layers Board)"}|
+{"type":"LAYER","ticket":3,"id":"[\"LAYER\",1]"}||{"layerId":1,"layerType":"TOP","layerName":"Top Layer","use":true}|
+{"type":"LAYER","ticket":4,"id":"[\"LAYER\",2]"}||{"layerId":2,"layerType":"BOTTOM","layerName":"Bottom Layer","use":true}|
+{"type":"POLY","ticket":5,"id":"outline_c2"}||{"layerId":11,"width":10,"polyType":"BOARD_OUTLINE","path":["R",0,1000,1500,1000,0,0]}|
+{"type":"NET","ticket":6,"id":"[\"NET\",\"VBUS_5V\"]"}||{}|
+{"type":"NET","ticket":7,"id":"[\"NET\",\"GND\"]"}||{}|
+{"type":"NET","ticket":8,"id":"[\"NET\",\"SIG_A\"]"}||{}|
+{"type":"NET","ticket":9,"id":"[\"NET\",\"SIG_B\"]"}||{}|
+{"type":"COMPONENT","ticket":20,"id":"pc_u1"}||{"layerId":1,"x":400,"y":500,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U1","DeviceName":"{\"name\":\"LM1117-3.3\",\"uuid\":\"dev_U1\"}"}}|
+{"type":"ATTR","ticket":21,"id":"pc_u1a1"}||{"parentId":"pc_u1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":22,"id":"pc_u1a2"}||{"parentId":"pc_u1","key":"Value","value":"LM1117-3.3"}|
+{"type":"ATTR","ticket":23,"id":"pc_u1a3"}||{"parentId":"pc_u1","key":"Footprint","value":"fp_U1"}|
+{"type":"ATTR","ticket":24,"id":"pc_u1a4"}||{"parentId":"pc_u1","key":"LCSC Part","value":"C6186"}|
+{"type":"PAD_NET","ticket":25,"id":"[\"PAD_NET\",\"pc_u1\",\"1\",\"e1\"]"}||{"padNet":"VBUS_5V"}|
+{"type":"PAD_NET","ticket":26,"id":"[\"PAD_NET\",\"pc_u1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"PAD_NET","ticket":27,"id":"[\"PAD_NET\",\"pc_u1\",\"3\",\"e3\"]"}||{"padNet":"SIG_A"}|
+{"type":"COMPONENT","ticket":28,"id":"pc_c1"}||{"layerId":1,"x":1620,"y":500,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_C1","DeviceName":"{\"name\":\"10uF\",\"uuid\":\"dev_C1\"}"}}|
+{"type":"ATTR","ticket":29,"id":"pc_c1a1"}||{"parentId":"pc_c1","key":"Designator","value":"C1"}|
+{"type":"ATTR","ticket":30,"id":"pc_c1a2"}||{"parentId":"pc_c1","key":"Value","value":"10uF"}|
+{"type":"ATTR","ticket":31,"id":"pc_c1a3"}||{"parentId":"pc_c1","key":"Footprint","value":"fp_C1"}|
+{"type":"PAD_NET","ticket":32,"id":"[\"PAD_NET\",\"pc_c1\",\"1\",\"e1\"]"}||{"padNet":"VBUS_5V"}|
+{"type":"PAD_NET","ticket":33,"id":"[\"PAD_NET\",\"pc_c1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"LINE","ticket":34,"id":"trk_bad_vbus"}||{"netName":"VBUS_5V","layerId":1,"startX":400,"startY":500,"endX":1200,"endY":500,"width":3.5,"locked":false}|
+{"type":"LINE","ticket":35,"id":"trk_siga"}||{"netName":"SIG_A","layerId":1,"startX":400,"startY":300,"endX":900,"endY":300,"width":8,"locked":false}|
+{"type":"LINE","ticket":36,"id":"trk_sigb"}||{"netName":"SIG_B","layerId":1,"startX":400,"startY":309,"endX":900,"endY":309,"width":8,"locked":false}|
+{"type":"VIA","ticket":37,"id":"via_tiny"}||{"netName":"GND","centerX":600,"centerY":600,"holeDiameter":5.9,"viaDiameter":9.8,"locked":false}|
+{"type":"POUR","ticket":38,"id":"pour_island"}||{"netName":"GND","layerId":2,"name":"GND_ISLAND","keepIsland":true,"path":[["R",20,980,1460,960,0,0]]}|

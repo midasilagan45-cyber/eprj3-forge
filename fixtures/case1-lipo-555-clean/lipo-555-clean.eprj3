@@ -1,0 +1,37 @@
+{
+  "name": "lipo-555-clean",
+  "format": "folder",
+  "created_at": "2026-12-24 18:30:00",
+  "updated_at": "2026-12-24 18:30:00",
+  "profile": {
+    "boards": {
+      "b1": {
+        "uuid": "b1",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "s1": {
+        "uuid": "s1",
+        "name": "Main",
+        "board": "b1"
+      }
+    },
+    "sheets": {
+      "p1": {
+        "uuid": "p1",
+        "title": "Sheet1",
+        "schematic_uuid": "s1",
+        "zIndex": 1
+      }
+    },
+    "pcbs": {
+      "pcb1": {
+        "uuid": "pcb1",
+        "title": "PCB1",
+        "board": "b1"
+      }
+    }
+  }
+}

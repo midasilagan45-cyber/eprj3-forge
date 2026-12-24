@@ -1,0 +1,62 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","client":"eprj3forge0001","uuid":"pcb_c1","updateTime":1798000000000,"version":"1798000000000","editVersion":"2.3.0","user":{}}|
+{"type":"META","ticket":1,"id":"META"}||{"title":"PCB1"}|
+{"type":"RULE_TEMPLATE","ticket":2,"id":"RULE_TEMPLATE"}||{"name":"JLCPCB Capability(Two Layers Board)"}|
+{"type":"LAYER","ticket":3,"id":"[\"LAYER\",1]"}||{"layerId":1,"layerType":"TOP","layerName":"Top Layer","use":true}|
+{"type":"LAYER","ticket":4,"id":"[\"LAYER\",2]"}||{"layerId":2,"layerType":"BOTTOM","layerName":"Bottom Layer","use":true}|
+{"type":"POLY","ticket":5,"id":"outline_c1"}||{"layerId":11,"width":10,"polyType":"BOARD_OUTLINE","path":["R",0,1200,1800,1200,0,0]}|
+{"type":"NET","ticket":6,"id":"[\"NET\",\"VBUS_5V\"]"}||{}|
+{"type":"NET","ticket":7,"id":"[\"NET\",\"VBAT\"]"}||{}|
+{"type":"NET","ticket":8,"id":"[\"NET\",\"GND\"]"}||{}|
+{"type":"NET","ticket":9,"id":"[\"NET\",\"LED_PWM\"]"}||{}|
+{"type":"COMPONENT","ticket":20,"id":"pc_J1"}||{"layerId":1,"x":220,"y":600,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_J1","DeviceName":"{\"name\":\"TYPE-C-16P\",\"uuid\":\"dev_J1\"}"}}|
+{"type":"ATTR","ticket":21,"id":"pc_J1a1"}||{"parentId":"pc_J1","key":"Designator","value":"J1"}|
+{"type":"ATTR","ticket":22,"id":"pc_J1a2"}||{"parentId":"pc_J1","key":"Value","value":"TYPE-C-16P"}|
+{"type":"ATTR","ticket":23,"id":"pc_J1a3"}||{"parentId":"pc_J1","key":"Footprint","value":"fp_J1"}|
+{"type":"ATTR","ticket":24,"id":"pc_J1a4"}||{"parentId":"pc_J1","key":"LCSC Part","value":"C165948"}|
+{"type":"PAD_NET","ticket":25,"id":"[\"PAD_NET\",\"pc_J1\",\"1\",\"e1\"]"}||{"padNet":"VBUS_5V"}|
+{"type":"PAD_NET","ticket":26,"id":"[\"PAD_NET\",\"pc_J1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":27,"id":"pc_U1"}||{"layerId":1,"x":650,"y":600,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U1","DeviceName":"{\"name\":\"TP4056\",\"uuid\":\"dev_U1\"}"}}|
+{"type":"ATTR","ticket":28,"id":"pc_U1a1"}||{"parentId":"pc_U1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":29,"id":"pc_U1a2"}||{"parentId":"pc_U1","key":"Value","value":"TP4056"}|
+{"type":"ATTR","ticket":30,"id":"pc_U1a3"}||{"parentId":"pc_U1","key":"Footprint","value":"fp_U1"}|
+{"type":"ATTR","ticket":31,"id":"pc_U1a4"}||{"parentId":"pc_U1","key":"LCSC Part","value":"C720477"}|
+{"type":"PAD_NET","ticket":32,"id":"[\"PAD_NET\",\"pc_U1\",\"1\",\"e1\"]"}||{"padNet":"VBUS_5V"}|
+{"type":"PAD_NET","ticket":33,"id":"[\"PAD_NET\",\"pc_U1\",\"2\",\"e2\"]"}||{"padNet":"VBAT"}|
+{"type":"PAD_NET","ticket":34,"id":"[\"PAD_NET\",\"pc_U1\",\"3\",\"e3\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":35,"id":"pc_U2"}||{"layerId":1,"x":1150,"y":600,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_U2","DeviceName":"{\"name\":\"NE555DR\",\"uuid\":\"dev_U2\"}"}}|
+{"type":"ATTR","ticket":36,"id":"pc_U2a1"}||{"parentId":"pc_U2","key":"Designator","value":"U2"}|
+{"type":"ATTR","ticket":37,"id":"pc_U2a2"}||{"parentId":"pc_U2","key":"Value","value":"NE555DR"}|
+{"type":"ATTR","ticket":38,"id":"pc_U2a3"}||{"parentId":"pc_U2","key":"Footprint","value":"fp_U2"}|
+{"type":"ATTR","ticket":39,"id":"pc_U2a4"}||{"parentId":"pc_U2","key":"LCSC Part","value":"C46749"}|
+{"type":"PAD_NET","ticket":40,"id":"[\"PAD_NET\",\"pc_U2\",\"1\",\"e1\"]"}||{"padNet":"VBAT"}|
+{"type":"PAD_NET","ticket":41,"id":"[\"PAD_NET\",\"pc_U2\",\"2\",\"e2\"]"}||{"padNet":"LED_PWM"}|
+{"type":"PAD_NET","ticket":42,"id":"[\"PAD_NET\",\"pc_U2\",\"3\",\"e3\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":43,"id":"pc_C1"}||{"layerId":1,"x":740,"y":680,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_C1","DeviceName":"{\"name\":\"100nF\",\"uuid\":\"dev_C1\"}"}}|
+{"type":"ATTR","ticket":44,"id":"pc_C1a1"}||{"parentId":"pc_C1","key":"Designator","value":"C1"}|
+{"type":"ATTR","ticket":45,"id":"pc_C1a2"}||{"parentId":"pc_C1","key":"Value","value":"100nF"}|
+{"type":"ATTR","ticket":46,"id":"pc_C1a3"}||{"parentId":"pc_C1","key":"Footprint","value":"fp_C1"}|
+{"type":"ATTR","ticket":47,"id":"pc_C1a4"}||{"parentId":"pc_C1","key":"LCSC Part","value":"C1525"}|
+{"type":"PAD_NET","ticket":48,"id":"[\"PAD_NET\",\"pc_C1\",\"1\",\"e1\"]"}||{"padNet":"VBUS_5V"}|
+{"type":"PAD_NET","ticket":49,"id":"[\"PAD_NET\",\"pc_C1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":50,"id":"pc_C2"}||{"layerId":1,"x":1230,"y":680,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_C2","DeviceName":"{\"name\":\"100nF\",\"uuid\":\"dev_C2\"}"}}|
+{"type":"ATTR","ticket":51,"id":"pc_C2a1"}||{"parentId":"pc_C2","key":"Designator","value":"C2"}|
+{"type":"ATTR","ticket":52,"id":"pc_C2a2"}||{"parentId":"pc_C2","key":"Value","value":"100nF"}|
+{"type":"ATTR","ticket":53,"id":"pc_C2a3"}||{"parentId":"pc_C2","key":"Footprint","value":"fp_C2"}|
+{"type":"ATTR","ticket":54,"id":"pc_C2a4"}||{"parentId":"pc_C2","key":"LCSC Part","value":"C1525"}|
+{"type":"PAD_NET","ticket":55,"id":"[\"PAD_NET\",\"pc_C2\",\"1\",\"e1\"]"}||{"padNet":"VBAT"}|
+{"type":"PAD_NET","ticket":56,"id":"[\"PAD_NET\",\"pc_C2\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":57,"id":"pc_R1"}||{"layerId":1,"x":1420,"y":600,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_R1","DeviceName":"{\"name\":\"10k\",\"uuid\":\"dev_R1\"}"}}|
+{"type":"ATTR","ticket":58,"id":"pc_R1a1"}||{"parentId":"pc_R1","key":"Designator","value":"R1"}|
+{"type":"ATTR","ticket":59,"id":"pc_R1a2"}||{"parentId":"pc_R1","key":"Value","value":"10k"}|
+{"type":"ATTR","ticket":60,"id":"pc_R1a3"}||{"parentId":"pc_R1","key":"Footprint","value":"fp_R1"}|
+{"type":"ATTR","ticket":61,"id":"pc_R1a4"}||{"parentId":"pc_R1","key":"LCSC Part","value":"C25804"}|
+{"type":"PAD_NET","ticket":62,"id":"[\"PAD_NET\",\"pc_R1\",\"1\",\"e1\"]"}||{"padNet":"LED_PWM"}|
+{"type":"PAD_NET","ticket":63,"id":"[\"PAD_NET\",\"pc_R1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
+{"type":"LINE","ticket":64,"id":"trk_vbus1"}||{"netName":"VBUS_5V","layerId":1,"startX":220,"startY":600,"endX":650,"endY":600,"width":32,"locked":false}|
+{"type":"LINE","ticket":65,"id":"trk_vbus2"}||{"netName":"VBUS_5V","layerId":1,"startX":650,"startY":600,"endX":740,"endY":680,"width":32,"locked":false}|
+{"type":"LINE","ticket":66,"id":"trk_vbat1"}||{"netName":"VBAT","layerId":1,"startX":650,"startY":520,"endX":1150,"endY":520,"width":32,"locked":false}|
+{"type":"LINE","ticket":67,"id":"trk_vbat2"}||{"netName":"VBAT","layerId":1,"startX":1150,"startY":520,"endX":1230,"endY":520,"width":32,"locked":false}|
+{"type":"LINE","ticket":68,"id":"trk_pwm1"}||{"netName":"LED_PWM","layerId":1,"startX":1150,"startY":600,"endX":1420,"endY":600,"width":10,"locked":false}|
+{"type":"VIA","ticket":69,"id":"via_gnd1"}||{"netName":"GND","centerX":760,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|
+{"type":"VIA","ticket":70,"id":"via_gnd2"}||{"netName":"GND","centerX":1250,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|
+{"type":"POUR","ticket":71,"id":"pour_gnd_b"}||{"netName":"GND","layerId":2,"name":"GND_BOT","keepIsland":false,"path":[["R",20,1180,1760,1160,0,0]]}|

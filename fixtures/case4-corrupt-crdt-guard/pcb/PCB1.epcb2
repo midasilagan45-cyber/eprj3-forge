@@ -1,0 +1,17 @@
+{"type":"DOCHEAD"}||{"docType":"PCB","client":"eprj3forge0001","uuid":"pcb_c4","updateTime":1798000000000,"version":"1798000000000","editVersion":"2.3.0","user":{}}|
+{"type":"META","ticket":1,"id":"META"}||{"title":"PCB1"}|
+{"type":"LAYER","ticket":2,"id":"[\"LAYER\",1]"}||{"layerId":1,"layerType":"TOP","layerName":"Top Layer","use":true}|
+{"type":"LAYER","ticket":3,"id":"[\"LAYER\",2]"}||{"layerId":2,"layerType":"BOTTOM","layerName":"Bottom Layer","use":true}|
+{"type":"POLY","ticket":4,"id":"outline_c4"}||{"layerId":11,"width":10,"polyType":"BOARD_OUTLINE","path":["R",0,1000,1000,1000,0,0]}|
+{"type":"LINE","ticket":10,"id":"trk_crdt_win"}||{"netName":"VCC","layerId":1,"startX":100,"startY":100,"endX":500,"endY":100,"width":3,"locked":false}|
+{"type":"LINE","ticket":20,"id":"trk_crdt_win"}||{"netName":"VCC","layerId":1,"startX":100,"startY":100,"endX":500,"endY":100,"width":12,"locked":false}|
+{"type":"LINE","ticket":15,"id":"trk_crdt_win"}||{"netName":"VCC","layerId":1,"startX":100,"startY":100,"endX":500,"endY":100,"width":2,"locked":false}|
+{"type":"LINE","ticket":11,"id":"trk_deleted"}||{"netName":"VCC","layerId":1,"startX":100,"startY":200,"endX":500,"endY":200,"width":1,"locked":false}|
+{"type":"LINE","ticket":25,"id":"trk_deleted"}|||
+{"type":"COMPONENT","ticket":30,"id":"p4_u1"}||{"layerId":1,"x":500,"y":500,"angle":0,"rotation":0,"locked":true,"attrs":{"Unique ID":"uid_U1","DeviceName":"{\"name\":\"ESP32-S3\",\"uuid\":\"dev_U1\"}"}}|
+{"type":"ATTR","ticket":31,"id":"p4_u1a1"}||{"parentId":"p4_u1","key":"Designator","value":"U1"}|
+{"type":"ATTR","ticket":32,"id":"p4_u1a2"}||{"parentId":"p4_u1","key":"Value","value":"ESP32-S3"}|
+{"type":"ATTR","ticket":33,"id":"p4_u1a3"}||{"parentId":"p4_u1","key":"Footprint","value":"fp_U1"}|
+{"type":"ATTR","ticket":34,"id":"p4_u1a4"}||{"parentId":"p4_u1","key":"LCSC Part","value":"C2913202"}|
+{"type":"PAD_NET","ticket":35,"id":"[\"PAD_NET\",\"p4_u1\",\"1\",\"e1\"]"}||{"padNet":"VCC"}|
+{"type":"LINE","ticket":99,"id":"bad_line"}MALFORMED_NO_DELIM
