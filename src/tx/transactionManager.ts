@@ -5,7 +5,8 @@ import path from "node:path";
 import { runFullAudit } from "../audit/auditEngine.js";
 import { selectJlcProfile } from "../audit/jlcCapabilities.js";
 import { buildSemanticGraph } from "../graph/semanticGraph.js";
-import { segmentToSegmentDistance } from "../graph/spatialIndex.js";
+import { resolveSchematicPadNets } from "../graph/schPadNets.js";
+import { pointToSegmentDistance, segmentToSegmentDistance } from "../graph/spatialIndex.js";
 import { MIL_TO_MM, MM_TO_MIL } from "../graph/types.js";
 import { formatLogLine, serializeCompactedDocuments } from "../parser/crdtLog.js";
 import { loadEprj3Project } from "../parser/projectLoader.js";
@@ -660,8 +661,10 @@ interface PlaceOp {
  * - the schematic component carries a Unique ID (the SCH<->PCB linkage key);
  * - its footprint resolves to a FOOTPRINT library document embedded in the project, which is
  *   copied verbatim into the PCB file when the PCB file does not already embed it.
- * The new instance reuses the Unique ID, device and footprint of the schematic component and
- * is placed unrouted; connectivity must afterwards be routed (the audit reports unrouted nets).
+ * The new instance reuses the Unique ID, device and footprint of the schematic component.
+ * When schematic pad nets are explicitly present, PAD_NET records are written and a DRC-safe
+ * stub route to existing same-net copper is attempted. Otherwise the part is placed unrouted
+ * and the audit reports EQV-004 (not a silent PASS).
  */
 function placeMissingComponent(
   project: LoadedEprj3Project,
@@ -782,6 +785,15 @@ function placeMissingComponent(
     return fail("board outline missing; specify xMil/yMil explicitly");
   }
 
+  const schNets = resolveSchematicPadNets(project, op.designator);
+  if (schNets.padNets.length === 0) {
+    warnings.push(
+      "place_missing_pcb_component " + op.designator + ": schematic connectivity unavailable — " +
+        (schNets.unavailableReason ?? "no pad nets") +
+        "; placing unrouted. Audit will report EQV-004 until PAD_NET records exist."
+    );
+  }
+
   const compId = crypto.randomBytes(8).toString("hex");
   const layerId = 1;
   const angle = op.angle ?? 0;
@@ -838,9 +850,167 @@ function placeMissingComponent(
     records.push({ type: "ATTR", id: compId + "a" + zi, data: { ...attrBase, x: null, y: null, key: k, value: v, valueVisible: false, zIndex: zi } });
     zi++;
   }
+
+  // Map footprint pad number → pad element id for PAD_NET ids.
+  const padEleByNum = new Map<string, string>();
+  for (const p of fpPads) {
+    const num = String(p.data["num"] ?? "").trim();
+    if (num) padEleByNum.set(num, p.id);
+  }
+
+  const rad = (angle * Math.PI) / 180;
+  const rot = (x: number, y: number) => ({
+    x: pos!.x + x * Math.cos(rad) - y * Math.sin(rad),
+    y: pos!.y + x * Math.sin(rad) + y * Math.cos(rad),
+  });
+
+  const minTrackClrMil = 8;
+  const trackWidthMil = 10;
+  const foreignCopperClear = (x1: number, y1: number, x2: number, y2: number, net: string): boolean => {
+    for (const t of [...tracks, ...records.filter((r) => r.type === "LINE").map((r) => ({
+      id: r.id,
+      net: String(r.data["netName"] ?? ""),
+      x1: numOf(r.data["startX"]),
+      y1: numOf(r.data["startY"]),
+      x2: numOf(r.data["endX"]),
+      y2: numOf(r.data["endY"]),
+      width: numOf(r.data["width"], trackWidthMil),
+      layerId: numOf(r.data["layerId"], 1),
+    }))]) {
+      if (t.net && t.net === net) continue;
+      const d = segmentToSegmentDistance(x1, y1, x2, y2, t.x1, t.y1, t.x2, t.y2) - t.width / 2 - trackWidthMil / 2;
+      if (d < minTrackClrMil) return false;
+    }
+    for (const v of vias) {
+      if (v.net && v.net === net) continue;
+      const d = Math.min(
+        pointToSegmentDistance(v.x, v.y, x1, y1, x2, y2),
+      ) - v.dia / 2 - trackWidthMil / 2;
+      if (d < minTrackClrMil) return false;
+    }
+    return true;
+  };
+
+  const findAnchor = (net: string, fromX: number, fromY: number): { x: number; y: number } | null => {
+    let bestX = 0;
+    let bestY = 0;
+    let bestD = Infinity;
+    const consider = (x: number, y: number) => {
+      const d = Math.hypot(x - fromX, y - fromY);
+      if (d < bestD) {
+        bestD = d;
+        bestX = x;
+        bestY = y;
+      }
+    };
+    for (const t of tracks) {
+      if (t.net !== net) continue;
+      consider(t.x1, t.y1);
+      consider(t.x2, t.y2);
+    }
+    for (const v of vias) {
+      if (v.net !== net) continue;
+      consider(v.x, v.y);
+    }
+    // Existing component pins on this net (approximate at component origin).
+    for (const c of graph.pcbComponents) {
+      for (const pin of c.pins) {
+        if (pin.netName === net) consider(c.x, c.y);
+      }
+    }
+    return Number.isFinite(bestD) ? { x: bestX, y: bestY } : null;
+  };
+
+  let assignedNets = 0;
+  let routedPads = 0;
+  for (const pn of schNets.padNets) {
+    const padEleId = padEleByNum.get(pn.padNum);
+    if (!padEleId) {
+      warnings.push(
+        "place_missing_pcb_component " + op.designator + ": schematic pad " + pn.padNum +
+          " has net '" + pn.netName + "' but footprint has no matching pad number; skipped"
+      );
+      continue;
+    }
+    const padNetId = JSON.stringify(["PAD_NET", compId, pn.padNum, padEleId]);
+    records.push({
+      type: "PAD_NET",
+      id: padNetId,
+      data: { partitionId: "", padNet: pn.netName, padLen: null, propagationDelay: null, attrsMap: {} },
+    });
+    assignedNets++;
+
+    const fpPad = fpPads.find((p) => p.id === padEleId)!;
+    const local = rot(numOf(fpPad.data["centerX"]), numOf(fpPad.data["centerY"]));
+    const anchor = findAnchor(pn.netName, local.x, local.y);
+    if (!anchor) {
+      warnings.push(
+        "place_missing_pcb_component " + op.designator + ": pad " + pn.padNum + " assigned to '" +
+          pn.netName + "' but no existing copper on that net to route to"
+      );
+      continue;
+    }
+    // Prefer a single axis-aligned stub: horizontal then vertical, or vertical then horizontal.
+    const candidates: Array<Array<{ x1: number; y1: number; x2: number; y2: number }>> = [
+      [
+        { x1: local.x, y1: local.y, x2: anchor.x, y2: local.y },
+        { x1: anchor.x, y1: local.y, x2: anchor.x, y2: anchor.y },
+      ],
+      [
+        { x1: local.x, y1: local.y, x2: local.x, y2: anchor.y },
+        { x1: local.x, y1: anchor.y, x2: anchor.x, y2: anchor.y },
+      ],
+    ];
+    // Degenerate: direct if already aligned.
+    if (Math.abs(local.x - anchor.x) < 1e-6 || Math.abs(local.y - anchor.y) < 1e-6) {
+      candidates.unshift([{ x1: local.x, y1: local.y, x2: anchor.x, y2: anchor.y }]);
+    }
+
+    let routed = false;
+    for (const segs of candidates) {
+      const usable = segs.filter((s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1) > 0.5);
+      if (usable.length === 0) {
+        routed = true; // already coincident
+        break;
+      }
+      if (!usable.every((s) => foreignCopperClear(s.x1, s.y1, s.x2, s.y2, pn.netName))) continue;
+      for (const s of usable) {
+        const id = "trk_" + crypto.randomBytes(4).toString("hex");
+        records.push({
+          type: "LINE",
+          id,
+          data: {
+            netName: pn.netName,
+            layerId: 1,
+            startX: round4(s.x1),
+            startY: round4(s.y1),
+            endX: round4(s.x2),
+            endY: round4(s.y2),
+            width: trackWidthMil,
+            locked: false,
+          },
+        });
+      }
+      routed = true;
+      routedPads++;
+      break;
+    }
+    if (!routed) {
+      warnings.push(
+        "place_missing_pcb_component " + op.designator + ": pad " + pn.padNum + " net '" + pn.netName +
+          "' assigned but no DRC-safe route to existing copper; left as PAD_NET only (EQV-003 may still apply)"
+      );
+    }
+  }
+
+  const netSummary =
+    assignedNets > 0
+      ? assignedNets + " PAD_NET(s) from schematic" + (routedPads ? ", routed " + routedPads + " pad(s)" : ", routing incomplete")
+      : "unrouted (schematic has no recoverable pad nets)";
+
   changes.push(
     "Placed missing schematic component " + op.designator + " on PCB at (" + pos.x + ", " + pos.y + ") mil with footprint " +
-      fpDoc.head.uuid + " (Unique ID " + uniqueId + ", " + fpPads.length + " pads, unrouted)" +
+      fpDoc.head.uuid + " (Unique ID " + uniqueId + ", " + fpPads.length + " pads, " + netSummary + ")" +
       (libraryDoc ? "; embedded footprint library document copied into " + work.doc.sourceFile : "")
   );
   return { records, libraryDoc, changes, warnings };

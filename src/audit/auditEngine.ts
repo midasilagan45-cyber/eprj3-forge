@@ -1,6 +1,6 @@
 import type { LoadedEprj3Project } from "../parser/types.js";
-import { expandBBox, segmentToSegmentDistance, type SpatialGridIndex } from "../graph/spatialIndex.js";
-import { MIL_TO_MM, MM_TO_MIL, type SemanticHardwareGraph, type TrackSegment } from "../graph/types.js";
+import { expandBBox, pointToSegmentDistance, segmentToSegmentDistance, type SpatialGridIndex } from "../graph/spatialIndex.js";
+import { MIL_TO_MM, MM_TO_MIL, type PadNode, type SemanticHardwareGraph, type TrackSegment, type ViaNode } from "../graph/types.js";
 import { selectJlcProfile } from "./jlcCapabilities.js";
 import {
   inferHighSpeedTargetOhm,
@@ -28,7 +28,7 @@ export interface AuditOptions {
 
 /**
  * Run the full multi-domain verification suite on a loaded .eprj3 project & semantic graph:
- * - JLCPCB DFM capability checks (trace width, spatial clearance, vias, board edge, outline, copper islands)
+ * - JLCPCB DFM capability checks (trace width, track/via/pad/pour clearance, vias, board edge, outline, copper islands)
  * - Schematic <-> PCB equivalence & net connectivity
  * - BOM / LCSC PCBA readiness
  * - conservative IPC-2221 curve-fit thermal ampacity & IR-drop physics
@@ -117,6 +117,45 @@ export function runFullAudit(
   const checkedPairs = new Set<string>();
   let clrFindings = 0;
 
+  const sameNet = (a: string, b: string): boolean => Boolean(a && b && a === b);
+
+  const pushClearance = (
+    kind: string,
+    titleShort: string,
+    titleShortCircuit: string,
+    idA: string,
+    idB: string,
+    netA: string,
+    netB: string,
+    layerId: number,
+    edgeGapMil: number,
+    loc: { x: number; y: number }
+  ) => {
+    if (clrFindings >= maxClrFindings) return;
+    const pairKey = idA < idB ? `${kind}:${idA}::${idB}` : `${kind}:${idB}::${idA}`;
+    if (checkedPairs.has(pairKey)) return;
+    checkedPairs.add(pairKey);
+    if (edgeGapMil >= minClrMil - 0.05) return;
+    const edgeGapMm = Math.max(0, edgeGapMil * MIL_TO_MM);
+    findings.push({
+      ruleId: "DFM-002",
+      category: "DFM",
+      severity: "error",
+      title: edgeGapMil <= 0 ? titleShortCircuit : titleShort,
+      message: `层 ${layerId} 上网络 '${netA || "无"}' (${idA}) 与 '${netB || "无"}' (${idB}) 边缘间距仅 ${edgeGapMm.toFixed(3)}mm，低于最小安全间距 ${profile.minClearanceMm}mm（${kind}）。`,
+      suggestion: `调整走线/焊盘/过孔/铺铜，确保不同网络铜皮边缘间距 ≥ ${profile.minClearanceMm}mm。`,
+      entityIds: [idA, idB],
+      netName: netA || netB,
+      layerId,
+      locationMil: loc,
+      measuredValue: Math.round(edgeGapMm * 1000) / 1000,
+      limitValue: profile.minClearanceMm,
+      unit: "mm",
+    });
+    clrFindings++;
+  };
+
+  // Track ↔ track
   for (const a of graph.tracks) {
     if (clrFindings >= maxClrFindings) break;
     const halfA = a.widthMil / 2;
@@ -129,40 +168,172 @@ export function runFullAudit(
       },
       minClrMil + 20
     );
-    const nearby = spatialIndex.queryBBox(searchBox, "TRACK");
-    for (const entry of nearby) {
+    for (const entry of spatialIndex.queryBBox(searchBox, "TRACK")) {
       const b = entry.item as TrackSegment;
       if (b.id === a.id || b.layerId !== a.layerId) continue;
-      if (a.netName && b.netName && a.netName === b.netName) continue;
-      const pairKey = a.id < b.id ? `${a.id}::${b.id}` : `${b.id}::${a.id}`;
-      if (checkedPairs.has(pairKey)) continue;
-      checkedPairs.add(pairKey);
-
+      if (sameNet(a.netName, b.netName)) continue;
       const centerDist = segmentToSegmentDistance(
         a.startX, a.startY, a.endX, a.endY,
         b.startX, b.startY, b.endX, b.endY
       );
-      const edgeGapMil = centerDist - a.widthMil / 2 - b.widthMil / 2;
-      if (edgeGapMil < minClrMil - 0.05) {
-        const edgeGapMm = Math.max(0, edgeGapMil * MIL_TO_MM);
-        findings.push({
-          ruleId: "DFM-002",
-          category: "DFM",
-          severity: "error",
-          title: edgeGapMil <= 0 ? "不同网络走线短路/重叠" : "不同网络走线间距不足",
-          message: `层 ${a.layerId} 上网络 '${a.netName || "无"}' (${a.id}) 与 '${b.netName || "无"}' (${b.id}) 边缘间距仅 ${edgeGapMm.toFixed(3)}mm，低于最小安全间距 ${profile.minClearanceMm}mm。`,
-          suggestion: `推挤或重布其中一条走线，确保铜皮边缘间距 ≥ ${profile.minClearanceMm}mm。`,
-          entityIds: [a.id, b.id],
-          netName: a.netName || b.netName,
-          layerId: a.layerId,
-          locationMil: { x: (a.startX + a.endX) / 2, y: (a.startY + a.endY) / 2 },
-          measuredValue: Math.round(edgeGapMm * 1000) / 1000,
-          limitValue: profile.minClearanceMm,
-          unit: "mm",
-        });
-        clrFindings++;
-        if (clrFindings >= maxClrFindings) break;
+      pushClearance(
+        "track-track",
+        "不同网络走线间距不足",
+        "不同网络走线短路/重叠",
+        a.id,
+        b.id,
+        a.netName,
+        b.netName,
+        a.layerId,
+        centerDist - a.widthMil / 2 - b.widthMil / 2,
+        { x: (a.startX + a.endX) / 2, y: (a.startY + a.endY) / 2 }
+      );
+    }
+  }
+
+  // Track ↔ via (via spans all copper layers it connects; check against top/bottom/inner copper tracks)
+  for (const a of graph.tracks) {
+    if (clrFindings >= maxClrFindings) break;
+    const halfA = a.widthMil / 2;
+    const searchBox = expandBBox(
+      {
+        minX: Math.min(a.startX, a.endX) - halfA,
+        minY: Math.min(a.startY, a.endY) - halfA,
+        maxX: Math.max(a.startX, a.endX) + halfA,
+        maxY: Math.max(a.startY, a.endY) + halfA,
+      },
+      minClrMil + 40
+    );
+    for (const entry of spatialIndex.queryBBox(searchBox, "VIA")) {
+      const v = entry.item as ViaNode;
+      if (sameNet(a.netName, v.netName)) continue;
+      // Through vias interact with every copper layer the track sits on.
+      const onViaSpan =
+        (v.startLayerId <= a.layerId && a.layerId <= v.endLayerId) ||
+        (v.endLayerId <= a.layerId && a.layerId <= v.startLayerId) ||
+        (v.startLayerId === 0 && v.endLayerId === 0);
+      if (!onViaSpan && v.startLayerId !== a.layerId && v.endLayerId !== a.layerId) {
+        // Conservative: still check when layer span metadata is missing/zero.
+        if (v.startLayerId !== 0 || v.endLayerId !== 0) continue;
       }
+      const centerDist = pointToSegmentDistance(v.x, v.y, a.startX, a.startY, a.endX, a.endY);
+      pushClearance(
+        "track-via",
+        "走线与过孔间距不足",
+        "走线与过孔短路/重叠",
+        a.id,
+        v.id,
+        a.netName,
+        v.netName,
+        a.layerId,
+        centerDist - a.widthMil / 2 - v.diameterMil / 2,
+        { x: v.x, y: v.y }
+      );
+    }
+  }
+
+  // Track ↔ pad (standalone PAD records in the PCB document)
+  for (const a of graph.tracks) {
+    if (clrFindings >= maxClrFindings) break;
+    const halfA = a.widthMil / 2;
+    const searchBox = expandBBox(
+      {
+        minX: Math.min(a.startX, a.endX) - halfA,
+        minY: Math.min(a.startY, a.endY) - halfA,
+        maxX: Math.max(a.startX, a.endX) + halfA,
+        maxY: Math.max(a.startY, a.endY) + halfA,
+      },
+      minClrMil + 40
+    );
+    for (const entry of spatialIndex.queryBBox(searchBox, "PAD")) {
+      const p = entry.item as PadNode;
+      if (p.layerId !== a.layerId && p.layerId !== 0 && p.layerId !== 12) continue; // 12 = MULTI
+      if (sameNet(a.netName, p.netName)) continue;
+      const padR = Math.max(p.widthMil, p.heightMil) / 2;
+      const centerDist = pointToSegmentDistance(p.x, p.y, a.startX, a.startY, a.endX, a.endY);
+      pushClearance(
+        "track-pad",
+        "走线与焊盘间距不足",
+        "走线与焊盘短路/重叠",
+        a.id,
+        p.id,
+        a.netName,
+        p.netName,
+        a.layerId,
+        centerDist - a.widthMil / 2 - padR,
+        { x: p.x, y: p.y }
+      );
+    }
+  }
+
+  // Via ↔ via
+  for (let i = 0; i < graph.vias.length; i++) {
+    if (clrFindings >= maxClrFindings) break;
+    const a = graph.vias[i]!;
+    for (let j = i + 1; j < graph.vias.length; j++) {
+      const b = graph.vias[j]!;
+      if (sameNet(a.netName, b.netName)) continue;
+      const centerDist = Math.hypot(a.x - b.x, a.y - b.y);
+      pushClearance(
+        "via-via",
+        "过孔间距不足",
+        "过孔短路/重叠",
+        a.id,
+        b.id,
+        a.netName,
+        b.netName,
+        a.startLayerId || 1,
+        centerDist - a.diameterMil / 2 - b.diameterMil / 2,
+        { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      );
+    }
+  }
+
+  // Track ↔ pour (axis-aligned bbox approximation of copper pour)
+  for (const a of graph.tracks) {
+    if (clrFindings >= maxClrFindings) break;
+    for (const pour of graph.pours) {
+      if (pour.layerId !== a.layerId) continue;
+      if (sameNet(a.netName, pour.netName)) continue;
+      const bb = pour.bbox;
+      const distPointRect = (px: number, py: number): number => {
+        const dx = px < bb.minX ? bb.minX - px : px > bb.maxX ? px - bb.maxX : 0;
+        const dy = py < bb.minY ? bb.minY - py : py > bb.maxY ? py - bb.maxY : 0;
+        if (dx === 0 && dy === 0) return 0;
+        return Math.hypot(dx, dy);
+      };
+      // Lower bound: min distance of the two endpoints (and segment mid) to the pour bbox.
+      // If any sample lies inside the rectangle, treat as intersecting (gap 0).
+      const samples: Array<[number, number]> = [
+        [a.startX, a.startY],
+        [a.endX, a.endY],
+        [(a.startX + a.endX) / 2, (a.startY + a.endY) / 2],
+      ];
+      let gapCenter = Infinity;
+      for (const [px, py] of samples) gapCenter = Math.min(gapCenter, distPointRect(px, py));
+      // Also project rectangle corners onto the track segment.
+      const corners: Array<[number, number]> = [
+        [bb.minX, bb.minY],
+        [bb.minX, bb.maxY],
+        [bb.maxX, bb.minY],
+        [bb.maxX, bb.maxY],
+      ];
+      for (const [cx, cy] of corners) {
+        gapCenter = Math.min(gapCenter, pointToSegmentDistance(cx, cy, a.startX, a.startY, a.endX, a.endY));
+      }
+      if (!Number.isFinite(gapCenter)) gapCenter = 0;
+      pushClearance(
+        "track-pour",
+        "走线与铺铜间距不足",
+        "走线与铺铜短路/重叠",
+        a.id,
+        pour.id,
+        a.netName,
+        pour.netName,
+        a.layerId,
+        gapCenter - a.widthMil / 2,
+        { x: (a.startX + a.endX) / 2, y: (a.startY + a.endY) / 2 }
+      );
     }
   }
 
@@ -349,6 +520,38 @@ export function runFullAudit(
         netName: net.name,
       });
     }
+  }
+
+  // --- 9b. Placed PCB components with footprint pads but no pad-net assignment ---
+  // A missing-component repair that only drops an unconnected footprint must not look like a clean pass.
+  for (const pc of graph.pcbComponents) {
+    const fpUuid = pc.footprintUuid;
+    if (!fpUuid) continue;
+    const fpDoc =
+      project.footprints.find((d) => d.head.uuid === fpUuid) ??
+      project.footprints.find((d) => {
+        const meta = d.records.get("META::META");
+        return meta && String(meta.data["title"] ?? "") === fpUuid;
+      });
+    if (!fpDoc) continue;
+    const fpPadCount = Array.from(fpDoc.records.values()).filter((r) => r.type === "PAD").length;
+    if (fpPadCount === 0) continue;
+    const assigned = pc.pins.filter((p) => Boolean(p.netName && p.netName.trim())).length;
+    if (assigned > 0) continue;
+    findings.push({
+      ruleId: "EQV-004",
+      category: "EQUIVALENCE",
+      severity: "error",
+      title: "PCB 器件已放置但焊盘未分配网络",
+      message: `PCB 器件 ${pc.designator} 使用封装 ${fpUuid}（${fpPadCount} 个焊盘），但没有任何 PAD_NET / 非空 padNet 记录，电气上仍未连接。`,
+      suggestion:
+        "从原理图恢复焊盘网络并写入 PAD_NET，或在嘉立创 EDA 中执行“更新/转换原理图到 PCB”后完成布线；核验不得将未连线放置视为通过。",
+      entityIds: [pc.id],
+      locationMil: { x: pc.x, y: pc.y },
+      measuredValue: assigned,
+      limitValue: fpPadCount,
+      unit: "assigned-pads",
+    });
   }
 
   // --- 10. BOM / LCSC PCBA Readiness ---

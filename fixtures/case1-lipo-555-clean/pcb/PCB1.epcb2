@@ -57,6 +57,6 @@
 {"type":"LINE","ticket":66,"id":"trk_vbat1"}||{"netName":"VBAT","layerId":1,"startX":650,"startY":520,"endX":1150,"endY":520,"width":68,"locked":false}|
 {"type":"LINE","ticket":67,"id":"trk_vbat2"}||{"netName":"VBAT","layerId":1,"startX":1150,"startY":520,"endX":1230,"endY":520,"width":68,"locked":false}|
 {"type":"LINE","ticket":68,"id":"trk_pwm1"}||{"netName":"LED_PWM","layerId":1,"startX":1150,"startY":600,"endX":1420,"endY":600,"width":10,"locked":false}|
-{"type":"VIA","ticket":69,"id":"via_gnd1"}||{"netName":"GND","centerX":760,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|
+{"type":"VIA","ticket":69,"id":"via_gnd1"}||{"netName":"GND","centerX":820,"centerY":780,"holeDiameter":12,"viaDiameter":24,"locked":false}|
 {"type":"VIA","ticket":70,"id":"via_gnd2"}||{"netName":"GND","centerX":1250,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|
 {"type":"POUR","ticket":71,"id":"pour_gnd_b"}||{"netName":"GND","layerId":2,"name":"GND_BOT","keepIsland":false,"path":[["R",20,1180,1760,1160,0,0]]}|

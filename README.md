@@ -40,7 +40,7 @@
 ├────────────────────────────────────────────────────────────────────────────┤
 │ 3. 多维度核验与物理场引擎 (src/audit)                                        │
 │    • 嘉立创 2层1oz / 2层2oz / 4层7628 / 6层3313 公开制板能力 (DFM-001~006)       │
-│    • 原理图↔PCB 器件/位号/飞线等效性 (EQV-001~003) & 立创料号 (BOM-001)      │
+│    • 原理图↔PCB 器件/位号/飞线/未连线放置等效性 (EQV-001~004) & BOM-001   │
 │    • 保守载流曲线温升/直流压降 (PHY-001) & Hammerstad–Jensen Z0 (PHY-002)    │
 │    • 去耦电容邻近度 (SI-001) & SARIF 2.1.0 / 交互式 SVG-HTML 可视化报告      │
 ├────────────────────────────────────────────────────────────────────────────┤
@@ -58,7 +58,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | 官方 `.eprj3` CRDT 日志全解析与压缩 | 完整解析官方 `easyeda-eprj3-format` 示例及多文档日志，精确裁决 `ticket` 与墓碑，异常行不崩溃 | ✅ 已完成（官方示例 11 文件 / 33 文档 / 2,248 行，0 解析错误；案例 4 损坏行上报 `CRDT-001`；官方示例未随本仓库分发，见第六节的获取方式） | `npm test` / `node dist/cli/main.js compact fixtures/case4-corrupt-crdt-guard` |
 | 2 | 语义硬件图 + 2D 空间索引 + AI 上下文切片 | 支持按网络、2D 坐标区域、器件邻域、电源树切片；千线级板卡 Token 压缩 > 90%，空间检索较暴力 $O(N^2)$ 加速 > 5× | ⚠️ 部分达成：切片预估 Token 减少 93.5%–99.1%；3,000 走线时加速约 12.6×，但 1,000 走线约 4.5×，200 走线时索引反而更慢（约 0.5×） | `node dist/cli/main.js bench` |
-| 3 | 嘉立创工艺 DFM + 图板等效性 + 电热/阻抗物理场核验 | 覆盖 13 条核心规则（DFM/EQV/BOM/载流温升/微带线 $Z_0$/去耦/CRDT），支持 Text/JSON/SARIF/交互式 SVG-HTML 输出 | ✅ 已完成（阈值与公式依据见 `docs/physics-and-dfm-sources.md`；间距检查目前仅覆盖走线与走线） | `node dist/cli/main.js audit fixtures/case2-dfm-thermal-defects --format html --out demo/reports/case2-defects-report.html` |
+| 3 | 嘉立创工艺 DFM + 图板等效性 + 电热/阻抗物理场核验 | 覆盖 14 条核心规则（DFM/EQV/BOM/载流温升/微带线 $Z_0$/去耦/CRDT），支持 Text/JSON/SARIF/交互式 SVG-HTML 输出 | ✅ 已完成（阈值与公式依据见 `docs/physics-and-dfm-sources.md`；间距检查覆盖 track-track / track-via / track-pad / via-via / track-pour） | `node dist/cli/main.js audit fixtures/case2-dfm-thermal-defects --format html --out demo/reports/case2-defects-report.html` |
 | 4 | 事务级 Patch DSL 与原子回滚护栏 | 支持 Dry-Run 预览、锁定器件保护、SHA-256 快照备份、提交后自动复验、回归自动回滚与手动回滚 | ✅ 已完成（Dry-Run 在临时副本上预演并给出预计得分；案例 2 修复后 0 错误；回滚后 SHA-256 与原文件一致） | `node dist/cli/main.js patch fixtures/case2-dfm-thermal-defects --plan fixtures/case2-fix-plan.json` |
 | 5 | 标准 MCP Server 与 EasyEDA Pro CLI 桥接 | 提供 8 个 MCP 2024-11-05 JSON-RPC 工具；自动探测 `lceda-pro`/`easyeda-pro`，无桌面端时优雅降级全离线运行 | ✅ 已完成（MCP 工具经单元测试调用验证；桌面端桥接仅验证了“未安装时离线降级”路径，尚未在安装了嘉立创 EDA 桌面端的机器上实测） | `node dist/cli/main.js bridge status` & `npm test` |
 | 6 | 自动化测试套件与 CI 门禁 | ≥ 3 个可运行完整工程案例，单元测试 100% 通过，提供 GitHub Actions CI 工作流 | ✅ 已完成（4 组内置工程；干净克隆运行 30 项通过、3 项官方示例测试跳过，按第六节放入官方示例后 33/33 全通；CI 以示例文件 `docs/ci-workflow-example.yml` 提供，复制到 `.github/workflows/` 后生效） | `npm run typecheck && npm run build && npm test` |
@@ -115,10 +115,10 @@ cd -
 **预期结果**：
 - 核验状态 `BLOCKED`，精准定位：`DFM-001`（3.5mil 过细走线）、`DFM-002`（`SIG_A`/`SIG_B` 间距不足）、`DFM-003`（0.15mm 微孔过孔）、`DFM-004`（`C1` 超出板框）、`DFM-006`（铺铜死铜）、`EQV-001`（原理图 `R1` 在 PCB 缺失）、`PHY-001`（`VBUS_5V` 2A 严重过温）、`BOM-001`（缺少立创料号）。
 - 修复前：`0/100`，错误 `6`，警告 `2`，提示 `1`。
-- Dry-Run 输出 `status: "dry-run"`、`evaluation: "projected-on-temporary-copy"`，预计修复后 `99/100`、错误 `0`，并列出 `changes`；原文件字节零变动，也不会创建 `.eprj3-forge-tx` 目录。
-- `--apply` 输出 `status: "committed"`、`evaluation: "verified-after-write"`，写入后复核为 `99/100`、错误 `0`、警告 `0`、状态 `PASS`。剩余 1 条提示是 `BOM-001`：补放到 PCB 的 `R1` 在原理图中没有立创料号，需要人工补充。
+- Dry-Run 输出 `status: "dry-run"`、`evaluation: "projected-on-temporary-copy"`，预计修复后 `84/100`、错误 `1`（`EQV-004`），并列出 `changes`；原文件字节零变动，也不会创建 `.eprj3-forge-tx` 目录。
+- `--apply` 输出 `status: "committed"`、`evaluation: "verified-after-write"`，写入后复核为 `84/100`、错误 `1`、状态未通过。DFM / 缺失器件等原错误已清除；剩余错误是 `EQV-004`：补放的 `R1` 在原理图中没有任何可恢复的焊盘网络（本案例 SCH 无 WIRE/NETLABEL/PadNet ATTR），因此不能伪装成清洁通过。另有 `BOM-001` 提示缺少立创料号。
 - 修复内容：`VBUS_5V` 加宽至 1.7mm；`SIG_B` 沿 Y 平移 4mil，与 `SIG_A` 的边缘间距由 0.025mm 增至 0.127mm；过孔改为 0.3/0.6mm；关闭铺铜 `keepIsland`；`C1` 移回板内并绑定 `C19702`；将原理图中缺失的 `R1` 放到 PCB。
-- `R1` 的放置仅在其封装已作为 FOOTPRINT 文档嵌入工程时执行（本案例嵌入了官方示例工程中的 `R0201` 封装），并沿用原理图的 `Unique ID` 以便图板关联；否则拒绝放置并提示改用嘉立创 EDA“更新/转换原理图到 PCB”。新放置的器件尚未布线，若其网络需要连接，核验会以 `EQV-003` 报出未布通网络。
+- `R1` 的放置仅在其封装已作为 FOOTPRINT 文档嵌入工程时执行（本案例嵌入了官方示例工程中的 `R0201` 封装），并沿用原理图的 `Unique ID` 以便图板关联；否则拒绝放置并提示改用嘉立创 EDA“更新/转换原理图到 PCB”。若原理图文件中存在显式焊盘网络（`PadNet.<n>` ATTR 或 PIN.netName），放置时会写入 `PAD_NET` 并在不引入新 DRC 的前提下尝试接到已有同网络铜皮；本案例原理图没有可恢复网络，因此保持未布线，并由 `EQV-004` 明确标为未解决，而不会静默 `PASS`。
 - 执行 `tx rollback` 后，`pcb/PCB1.epcb2` 的 SHA-256 与修复前完全一致（字节级还原）；若快照被篡改，校验失败并拒绝还原。
 
 ### 案例 3：4 层高速 STM32 + USB-C 板卡叠层阻抗与上下文切片（`fixtures/case3-4layer-usb-stm32`）

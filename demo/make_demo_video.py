@@ -136,6 +136,32 @@ def summarize_tx(js, include_unresolved=True):
     return out
 
 
+def summarize_tx_compact(js):
+    """Short apply/dry-run summary that fits the slide card without clipping."""
+    o = json.loads(js)
+    out = [
+        f"status: {o['status']}  evaluation: {o['evaluation']}",
+        f"score {o['beforeScore']} -> {o['afterScore']}/100   errors {o['beforeErrors']} -> {o['afterErrors']}   warnings {o['beforeWarnings']} -> {o['afterWarnings']}",
+        f"appendedLines: {o['appendedLines']}",
+    ]
+    # Keep only the highest-signal change lines.
+    keys = ("Placed missing", "Moved track", "Widened", "Upgraded", "keepIsland", "Moved C1", "Set C1")
+    picked = [c for c in o["changes"] if any(k in c for k in keys)]
+    if not picked:
+        picked = o["changes"][:4]
+    out.append("changes:")
+    out += ["  - " + c for c in picked[:6]]
+    # Collapse long connectivity warnings to a one-liner.
+    warn = o.get("warnings") or []
+    if any("schematic connectivity unavailable" in w for w in warn):
+        out.append("warning: R1 schematic has no recoverable pad nets (WIRE/NETLABEL/PIN=0); EQV-004 remains")
+    elif warn:
+        out.append("warnings: " + "; ".join(w[:100] for w in warn[:2]))
+    else:
+        out.append("warnings: none")
+    return out
+
+
 def compact_tx(js):
     """Drop volatile ids/timestamps so the demo is reproducible; keep every other field."""
     obj = json.loads(js)
@@ -226,9 +252,18 @@ def main():
         dry_obj = json.loads(dry)
         app_obj = json.loads(applied)
         assert dry_obj["status"] == "dry-run" and app_obj["status"] == "committed"
-        assert app_obj["afterErrors"] == 0
+        # Case2 schematic has no pad nets for R1 → placement is honest EQV-004, not a silent PASS.
+        assert app_obj["afterErrors"] == 1
+        assert app_obj["afterScore"] == 84
+        assert any(u.get("ruleId") == "EQV-004" for u in app_obj.get("unresolved", []))
 
-        test_lines = [l.strip() for l in tests.splitlines() if ("passed" in l or "Test Files" in l)]
+        test_lines = [l.strip() for l in tests.splitlines() if l.strip().startswith("Test Files") or l.strip().startswith("Tests ")]
+        assert any("Tests" in l and "failed" not in l.split("|")[0] for l in test_lines) or any(
+            "36 passed" in l or "passed (36)" in l for l in test_lines
+        ), "demo requires a green test run, got: " + repr(test_lines)
+        # Prefer the compact summary rows only.
+        test_lines = [l for l in test_lines if l.startswith("Test Files") or l.startswith("Tests ")][:2]
+        assert all("failed" not in l or "0 failed" in l for l in test_lines), test_lines
         bench_rows = json.loads(bench)
 
         slides = [
@@ -253,17 +288,18 @@ def main():
             ("4 / 8 · DRY-RUN PREVIEW",
              "Patch DSL Dry-Run: Projected Result on a Temporary Copy",
              f"Projected {dry_obj['beforeScore']}/100, {dry_obj['beforeErrors']} errors  ->  {dry_obj['afterScore']}/100, {dry_obj['afterErrors']} errors | project bytes unchanged",
-             ["$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json"] + summarize_tx(dry),
+             ["$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json"] + summarize_tx_compact(dry),
              "Dry-run writes the patched file into a temporary copy, audits it, and leaves the real project untouched.",
              ACCENT, 11),
             ("5 / 8 · APPLY & RE-AUDIT",
              f"Apply with SHA-256 Snapshot: {app_obj['beforeScore']}/100 -> {app_obj['afterScore']}/100, Errors {app_obj['beforeErrors']} -> {app_obj['afterErrors']}",
-             "Clearance repair moves SIG_B; missing schematic R1 is placed on the PCB using its embedded footprint",
+             "Clearance repair moves SIG_B; R1 is placed; EQV-004 stays until schematic pad nets exist",
              ["$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json --apply"]
-             + summarize_tx(applied, include_unresolved=False)
-             + ["", "$ node dist/cli/main.js audit <case2>"] + c2_after.splitlines(),
-             "Verified after write: 0 errors, 0 warnings, PASS. Remaining info: placed R1 has no LCSC part number.",
-             GREEN, 12),
+             + summarize_tx_compact(applied)
+             + ["", "$ node dist/cli/main.js audit <case2>"]
+             + [l for l in c2_after.splitlines() if any(k in l for k in ("score", "Score", "EQV-004", "BOM-001", "PASS", "FAIL", "错误", "评级", "passed", "errors")) ][:8],
+             f"Verified after write: {app_obj['afterErrors']} error(s), score {app_obj['afterScore']}/100. R1 placed; EQV-004 if schematic has no pad nets.",
+             AMBER, 12),
             ("6 / 8 · ROLLBACK",
              "Rollback Restores the PCB Byte-for-Byte (SHA-256 Verified)",
              "Snapshot checksum is verified before restore; a tampered snapshot is refused",
@@ -293,8 +329,8 @@ def main():
              "Suite covers parser, audit, remediation, rollback, corrupt input, and MCP tools",
              ["$ npm test"] + test_lines
              + ["", "$ node dist/cli/main.js bench --json",
-                "scale                  tracks  spatial(ms)  brute(ms)  speedup  netSliceTokens-  regionSliceTokens-"]
-             + [f"{r['scale']:<22} {r['tracks']:>6}  {r['spatialAuditMs']:>11}  {r['bruteForceClrMs']:>9}  {str(r['spatialSpeedupX']) + 'x':>7}  {str(r['netSliceTokenReductionPct']) + '%':>15}  {str(r['regionSliceTokenReductionPct']) + '%':>18}" for r in bench_rows],
+                f"{'scale':<20} {'N':>5} {'spatms':>8} {'brute':>8} {'speedup':>8} {'net%':>6} {'reg%':>6}"]
+             + [f"{r['scale']:<20} {r['tracks']:>5} {r['spatialAuditMs']:>8} {r['bruteForceClrMs']:>8} {(str(r['spatialSpeedupX'])+'x'):>8} {r['netSliceTokenReductionPct']:>6} {r['regionSliceTokenReductionPct']:>6}" for r in bench_rows],
              "Reproduce: npm install && npm run build && npm test && npm run bench",
              GREEN, 9),
         ]

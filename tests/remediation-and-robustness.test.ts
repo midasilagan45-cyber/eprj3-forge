@@ -9,6 +9,7 @@ import {
   buildSemanticGraph,
   loadEprj3Project,
   microstripImpedanceOhm,
+  resolveSchematicPadNets,
   rollbackTransaction,
   runFullAudit,
   JLC_PROFILES,
@@ -65,16 +66,18 @@ describe("7. Remediation: clearance repair and missing component placement (Case
       expect(dry.evaluation).toBe("projected-on-temporary-copy");
       expect(dry.beforeScore).toBe(0);
       expect(dry.beforeErrors).toBe(6);
-      expect(dry.afterErrors).toBe(0);
-      expect(dry.afterScore).toBeGreaterThanOrEqual(95);
-      expect(dry.unresolved.filter((u) => u.severity === "error")).toHaveLength(0);
+      // R1 is placed but schematic has no pad nets → EQV-004 keeps the board from a clean pass.
+      expect(dry.afterErrors).toBe(1);
+      expect(dry.afterScore).toBe(84);
+      expect(dry.unresolved.some((u) => u.ruleId === "EQV-004")).toBe(true);
+      expect(dry.unresolved.filter((u) => u.severity === "error")).toHaveLength(1);
       expect(sha(pcb)).toBe(before);
       expect(fs.existsSync(path.join(dir, ".eprj3-forge-tx"))).toBe(false);
       expect(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith("eprj3-forge-dry-"))).toHaveLength(0);
     });
   });
 
-  it("apply reaches a clean pass (0 errors) and dry-run projection equals the verified result", () => {
+  it("apply clears prior DFM/EQV-001 errors, places unrouted R1, and EQV-004 keeps the audit honest", () => {
     withTemp(CASE2, (dir) => {
       const dry = applyHardwarePatch(dir, case2Plan(), { dryRun: true });
       const applied = applyHardwarePatch(dir, case2Plan(), { dryRun: false });
@@ -82,11 +85,16 @@ describe("7. Remediation: clearance repair and missing component placement (Case
       expect(applied.evaluation).toBe("verified-after-write");
       expect(applied.afterScore).toBe(dry.afterScore);
       expect(applied.afterErrors).toBe(dry.afterErrors);
+      expect(applied.afterErrors).toBe(1);
+      expect(applied.warnings.some((w) => w.includes("schematic connectivity unavailable"))).toBe(true);
 
       const { graph, audit } = auditDir(dir);
-      expect(audit.summary.errors).toBe(0);
-      expect(audit.passed).toBe(true);
+      expect(audit.summary.errors).toBe(1);
+      expect(audit.passed).toBe(false);
+      expect(audit.score).toBe(84);
       expect(audit.findings.some((f) => f.ruleId === "DFM-002")).toBe(false);
+      expect(audit.findings.some((f) => f.ruleId === "EQV-001" && f.severity === "error")).toBe(false);
+      expect(audit.findings.some((f) => f.ruleId === "EQV-004" && f.entityIds.length > 0)).toBe(true);
       expect(audit.equivalence.missingOnPcb).toHaveLength(0);
       expect(audit.equivalence.matchedCount).toBe(3);
 
@@ -99,6 +107,7 @@ describe("7. Remediation: clearance repair and missing component placement (Case
       expect(r1).toBeDefined();
       expect(r1.uniqueId).toBe("uid_R1");
       expect(r1.footprintUuid).toBe("5b9c0c9f42a20be8");
+      expect(r1.pins.filter((p) => p.netName).length).toBe(0);
       const ob = graph.boardOutline.bboxMil;
       expect(r1.x).toBeGreaterThan(ob.minX);
       expect(r1.x).toBeLessThan(ob.maxX);
@@ -274,13 +283,17 @@ describe("8. Corrupt and hostile inputs", () => {
     });
   });
 
-  it("CLI strict mode fails the gate on case2 before repair and passes after apply", () => {
+  it("CLI strict mode fails before repair; after apply DFM/EQV-001 are gone but EQV-004 still fails the gate", () => {
     const cli = path.resolve(import.meta.dirname, "../dist/cli/main.js");
     withTemp(CASE2, (dir) => {
       expect(spawnSync(process.execPath, [cli, "audit", dir, "--strict"]).status).toBe(1);
       const plan = path.join(FIXTURES, "case2-fix-plan.json");
       expect(spawnSync(process.execPath, [cli, "patch", dir, "--plan", plan, "--apply"]).status).toBe(0);
-      expect(spawnSync(process.execPath, [cli, "audit", dir, "--strict"]).status).toBe(0);
+      // R1 is placed without schematic pad nets → EQV-004 keeps --strict failing (honest, not a silent pass).
+      expect(spawnSync(process.execPath, [cli, "audit", dir, "--strict"]).status).toBe(1);
+      const after = spawnSync(process.execPath, [cli, "audit", dir], { encoding: "utf8" });
+      expect(after.stdout).toContain("EQV-004");
+      expect(after.stdout).not.toMatch(/EQV-001.*缺失/);
     });
   });
 
@@ -391,9 +404,56 @@ describe("11. Additional guard rails", () => {
       const text = (call?.result as { content: Array<{ text: string }> }).content[0]!.text;
       const parsed = JSON.parse(text) as { status: string; afterErrors: number; evaluation: string };
       expect(parsed.status).toBe("dry-run");
-      expect(parsed.afterErrors).toBe(0);
+      expect(parsed.afterErrors).toBe(1);
       expect(parsed.evaluation).toBe("projected-on-temporary-copy");
       expect(sha(pcb)).toBe(before);
     });
   });
 });
+
+describe("12. Schematic pad-net assignment, EQV-004 honesty, and extended clearance", () => {
+  it("reports that case2 schematic has no recoverable nets for R1", () => {
+    const project = loadEprj3Project(path.join(FIXTURES, CASE2));
+    const res = resolveSchematicPadNets(project, "R1");
+    expect(res.padNets).toHaveLength(0);
+    expect(res.unavailableReason).toMatch(/no explicit pad-net bindings/i);
+    expect(res.unavailableReason).toMatch(/WIRE=0/);
+  });
+
+  it("assigns PAD_NET and routes when schematic PadNet ATTR values are present", () => {
+    withTemp(CASE2, (dir) => {
+      const sch = path.join(dir, "sch", "Main", "Sheet1.esch2");
+      fs.appendFileSync(
+        sch,
+        '{"type":"ATTR","ticket":90,"id":"sc_r1_pn1"}||{"parentId":"sc_r1","key":"PadNet.1","value":"VBUS_5V"}|\n' +
+          '{"type":"ATTR","ticket":91,"id":"sc_r1_pn2"}||{"parentId":"sc_r1","key":"PadNet.2","value":"GND"}|\n'
+      );
+      const res = applyHardwarePatch(dir, { ops: [{ op: "place_missing_pcb_component", designator: "R1" }] }, { dryRun: false });
+      expect(res.status).toBe("committed");
+      expect(res.changes.some((c) => c.includes("PAD_NET"))).toBe(true);
+      const { graph, audit } = auditDir(dir);
+      const r1 = graph.pcbComponents.find((c) => c.designator === "R1")!;
+      expect(r1.pins.map((p) => p.netName).sort()).toEqual(["GND", "VBUS_5V"]);
+      expect(audit.findings.some((f) => f.ruleId === "EQV-004")).toBe(false);
+      // Routing may or may not complete depending on clearance; nets must still be assigned.
+      expect(r1.pins.every((p) => p.netName)).toBe(true);
+    });
+  });
+
+  it("flags track-via clearance under DFM-002 when a foreign via sits on a track", () => {
+    withTemp(CASE2, (dir) => {
+      const pcb = path.join(dir, "pcb", "PCB1.epcb2");
+      // Place a tiny via on SIG_B net? Use GND via centered on SIG_A track at y=300, x=650.
+      fs.appendFileSync(
+        pcb,
+        '{"type":"VIA","ticket":99,"id":"via_clash"}||{"netName":"GND","centerX":650,"centerY":300,"holeDiameter":12,"viaDiameter":24,"viaType":"THROUGH","locked":false}|\n'
+      );
+      const { audit } = auditDir(dir);
+      const hit = audit.findings.find(
+        (f) => f.ruleId === "DFM-002" && f.message.includes("track-via") && f.entityIds.includes("via_clash")
+      );
+      expect(hit).toBeDefined();
+    });
+  });
+});
+

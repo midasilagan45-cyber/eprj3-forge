@@ -4,6 +4,7 @@ export * from "./parser/projectLoader.js";
 export * from "./graph/types.js";
 export * from "./graph/spatialIndex.js";
 export * from "./graph/semanticGraph.js";
+export * from "./graph/schPadNets.js";
 export * from "./graph/slicer.js";
 export * from "./audit/types.js";
 export * from "./audit/jlcCapabilities.js";
