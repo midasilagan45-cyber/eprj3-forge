@@ -1,0 +1,47 @@
+{
+  "name": "eprj3-forge",
+  "version": "1.0.0",
+  "description": "Semantic graph engine, transactional MCP/CLI toolchain, and JLC DFM/equivalence/physics verifier for EasyEDA Pro (.eprj3) hardware projects",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "eprj3-forge": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "node dist/cli/main.js bench",
+    "cli": "node dist/cli/main.js"
+  },
+  "keywords": [
+    "easyeda",
+    "lceda",
+    "eprj3",
+    "jlcpcb",
+    "eda",
+    "pcb",
+    "dfm",
+    "mcp",
+    "ai-hardware",
+    "crdt"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.5"
+  }
+}
