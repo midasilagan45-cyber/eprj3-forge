@@ -230,7 +230,7 @@ export function generateHtmlAuditReport(graph: SemanticHardwareGraph, report: Au
     ${report.findings.length === 0 ? "<p style='color:#6ee7b7;'>未发现任何 DFM / 等效性 / 电热风险，工程已就绪！</p>" : `<table><thead><tr><th>级别</th><th>规则</th><th>维度</th><th>详情与修复建议</th><th>实测值</th></tr></thead><tbody>${findingRows}</tbody></table>`}
   </div>
 
-  ${report.powerPhysics.length > 0 ? `<div class="card"><h2>电源网络 IPC-2152 载流温升与直流压降分析</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody>${powerRows}</tbody></table></div>` : ""}
+  ${report.powerPhysics.length > 0 ? `<div class="card"><h2>电源网络载流温升与直流压降分析（IPC-2221 曲线拟合，采用 IPC-2152 保留的保守内层曲线 k=0.024）</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody>${powerRows}</tbody></table></div>` : ""}
 
   ${report.impedanceAnalysis.length > 0 ? `<div class="card"><h2>高速网络微带线特性阻抗 (Z0) 分析</h2><table><thead><tr><th>网络</th><th>层</th><th>线宽</th><th>计算 Z0</th><th>目标 Z0</th><th>偏差</th><th>状态</th></tr></thead><tbody>${impRows}</tbody></table></div>` : ""}
 </main>

@@ -34,7 +34,7 @@ export const MCP_TOOLS = [
   },
   {
     name: "eprj3_audit",
-    description: "Run full JLCPCB DFM, Schematic-PCB equivalence, BOM/LCSC readiness, IPC-2152 thermal ampacity, and microstrip impedance (Z0) verification on an .eprj3 project.",
+    description: "Run full JLCPCB DFM, Schematic-PCB equivalence, BOM/LCSC readiness, conservative IPC-2221/IPC-2152-curve thermal ampacity, and Hammerstad-Jensen microstrip impedance (Z0) verification on an .eprj3 project.",
     inputSchema: {
       type: "object",
       properties: {

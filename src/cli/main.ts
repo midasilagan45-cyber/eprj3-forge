@@ -120,7 +120,7 @@ function main(): void {
           }
         }
         if (report.powerPhysics.length > 0) {
-          lines.push("  --- IPC-2152 电源载流温升分析 ---");
+          lines.push("  --- 电源走线载流温升分析（IPC-2221 曲线拟合，按 IPC-2152 保守内层曲线 k=0.024）---");
           for (const p of report.powerPhysics) {
             lines.push(`  ${p.netName}: W=${p.minWidthMm}mm, I=${p.assumedCurrentA}A -> dT=${p.estimatedTempRiseC}°C, IR=${p.voltageDropMv}mV [${p.status}]`);
           }

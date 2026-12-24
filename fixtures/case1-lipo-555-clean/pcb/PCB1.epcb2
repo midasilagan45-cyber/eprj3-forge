@@ -52,10 +52,10 @@
 {"type":"ATTR","ticket":61,"id":"pc_R1a4"}||{"parentId":"pc_R1","key":"LCSC Part","value":"C25804"}|
 {"type":"PAD_NET","ticket":62,"id":"[\"PAD_NET\",\"pc_R1\",\"1\",\"e1\"]"}||{"padNet":"LED_PWM"}|
 {"type":"PAD_NET","ticket":63,"id":"[\"PAD_NET\",\"pc_R1\",\"2\",\"e2\"]"}||{"padNet":"GND"}|
-{"type":"LINE","ticket":64,"id":"trk_vbus1"}||{"netName":"VBUS_5V","layerId":1,"startX":220,"startY":600,"endX":650,"endY":600,"width":32,"locked":false}|
-{"type":"LINE","ticket":65,"id":"trk_vbus2"}||{"netName":"VBUS_5V","layerId":1,"startX":650,"startY":600,"endX":740,"endY":680,"width":32,"locked":false}|
-{"type":"LINE","ticket":66,"id":"trk_vbat1"}||{"netName":"VBAT","layerId":1,"startX":650,"startY":520,"endX":1150,"endY":520,"width":32,"locked":false}|
-{"type":"LINE","ticket":67,"id":"trk_vbat2"}||{"netName":"VBAT","layerId":1,"startX":1150,"startY":520,"endX":1230,"endY":520,"width":32,"locked":false}|
+{"type":"LINE","ticket":64,"id":"trk_vbus1"}||{"netName":"VBUS_5V","layerId":1,"startX":220,"startY":600,"endX":650,"endY":600,"width":68,"locked":false}|
+{"type":"LINE","ticket":65,"id":"trk_vbus2"}||{"netName":"VBUS_5V","layerId":1,"startX":650,"startY":600,"endX":740,"endY":680,"width":68,"locked":false}|
+{"type":"LINE","ticket":66,"id":"trk_vbat1"}||{"netName":"VBAT","layerId":1,"startX":650,"startY":520,"endX":1150,"endY":520,"width":68,"locked":false}|
+{"type":"LINE","ticket":67,"id":"trk_vbat2"}||{"netName":"VBAT","layerId":1,"startX":1150,"startY":520,"endX":1230,"endY":520,"width":68,"locked":false}|
 {"type":"LINE","ticket":68,"id":"trk_pwm1"}||{"netName":"LED_PWM","layerId":1,"startX":1150,"startY":600,"endX":1420,"endY":600,"width":10,"locked":false}|
 {"type":"VIA","ticket":69,"id":"via_gnd1"}||{"netName":"GND","centerX":760,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|
 {"type":"VIA","ticket":70,"id":"via_gnd2"}||{"netName":"GND","centerX":1250,"centerY":720,"holeDiameter":12,"viaDiameter":24,"locked":false}|

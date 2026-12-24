@@ -31,7 +31,7 @@ export interface AuditOptions {
  * - JLCPCB DFM capability checks (trace width, spatial clearance, vias, board edge, outline, copper islands)
  * - Schematic <-> PCB equivalence & net connectivity
  * - BOM / LCSC PCBA readiness
- * - IPC-2152 thermal ampacity & IR-drop physics
+ * - conservative IPC-2221 curve-fit thermal ampacity & IR-drop physics
  * - Microstrip characteristic impedance (Z0) & high-speed checks
  * - Decoupling capacitor proximity
  * - CRDT log integrity & compaction health
@@ -368,7 +368,7 @@ export function runFullAudit(
     });
   }
 
-  // --- 11. IPC-2152 Power Trace Thermal & IR-Drop Physics ---
+  // --- 11. Power Trace (IPC-2221 curve fit, conservative k=0.024 as kept by IPC-2152) Thermal & IR-Drop Physics ---
   for (const net of graph.nets.values()) {
     if (!net.isPower || net.trackIds.length === 0 || net.minTrackWidthMm <= 0) continue;
     const currentA = options.netCurrentsA?.[net.name] ?? inferPowerNetCurrentA(net.name);
@@ -401,7 +401,7 @@ export function runFullAudit(
         ruleId: "PHY-001",
         category: "THERMAL",
         severity: status === "FAIL" ? "error" : "warning",
-        title: "电源网络走线载流温升或压降超标 (IPC-2152)",
+        title: "电源网络走线载流温升或压降超标（保守载流曲线）",
         message: `电源网络 '${net.name}' 最窄线宽 ${net.minTrackWidthMm.toFixed(3)}mm，在 ${currentA}A 负载下预估温升 ${dT.toFixed(1)}°C，直流压降 ${vDropMv.toFixed(1)}mV（10°C 温升安全载流仅 ${max10C.toFixed(2)}A）。`,
         suggestion: `将 '${net.name}' 主干走线加宽至 ≥ ${Math.max(0.5, Math.ceil(currentA * 0.45 * 10) / 10)}mm，或改用电源铺铜并增加过孔并联。`,
         entityIds: net.trackIds.slice(0, 5),
