@@ -104,9 +104,10 @@ function extractDeviceCatalog(project: LoadedEprj3Project): Map<string, Record<s
   return catalog;
 }
 
-function isDrawingFrameOrNonBom(designator: string, deviceName: string): boolean {
-  if (/Drawing-Symbol|TitleBlock|Frame/i.test(deviceName)) return true;
-  if (!designator && /Symbol/i.test(deviceName)) return true;
+function isDrawingFrameOrNonBom(designator: string, deviceName: string, footprintUuid: string): boolean {
+  if (/Drawing-Symbol|TitleBlock|Frame|^Power-|^Ground-|^GND|^VCC|^NetFlag|^NetPort/i.test(deviceName)) return true;
+  // Schematic-only symbols (net flags, power ports, simulation probes) have neither designator nor footprint
+  if (!designator && !footprintUuid) return true;
   return false;
 }
 
@@ -167,7 +168,8 @@ export function buildSemanticGraph(project: LoadedEprj3Project): GraphBuildResul
       const devInfo = parseDeviceNameAttr(compAttrs["DeviceName"]);
       const devCat = devInfo.uuid ? (deviceCatalog.get(devInfo.uuid) ?? {}) : {};
       const designator = childAttrs["Designator"] ?? str(compAttrs["Designator"]);
-      if (isDrawingFrameOrNonBom(designator, devInfo.name)) continue;
+      const fpUuid = childAttrs["Footprint"] ?? devCat["Footprint"] ?? "";
+      if (isDrawingFrameOrNonBom(designator, devInfo.name, fpUuid)) continue;
 
       schComponents.push({
         id: rec.id,
