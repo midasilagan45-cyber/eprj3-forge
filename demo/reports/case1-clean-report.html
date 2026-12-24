@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>eprj3-forge 硬件工程核验报告 — lipo-555-clean</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #e2e8f0; }
+  header { padding: 20px 28px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  h1 { margin: 0; font-size: 20px; }
+  .sub { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+  .score-box { display: flex; align-items: center; gap: 14px; background: #0f172a; padding: 10px 18px; border-radius: 10px; border: 1px solid #334155; }
+  .score-num { font-size: 32px; font-weight: 800; color: #10b981; }
+  main { max-width: 1360px; margin: 0 auto; padding: 24px; display: grid; gap: 22px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .kpi { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px 16px; }
+  .kpi-label { font-size: 12px; color: #94a3b8; }
+  .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; }
+  .card h2 { margin: 0 0 12px 0; font-size: 16px; color: #f8fafc; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
+  .controls label { cursor: pointer; background: #1e293b; padding: 4px 10px; border-radius: 6px; }
+  svg { width: 100%; height: 460px; background: #060a14; border-radius: 8px; border: 1px solid #1f2937; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #1f2937; vertical-align: top; }
+  th { color: #94a3b8; font-weight: 600; }
+  .sev { padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .sev-error { background: rgba(239,68,68,0.2); color: #fca5a5; }
+  .sev-warning { background: rgba(245,158,11,0.2); color: #fcd34d; }
+  .sev-info { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .msg { color: #cbd5e1; margin-top: 4px; }
+  .sug { color: #93c5fd; margin-top: 3px; font-size: 12px; }
+  code { background: #1e293b; padding: 2px 6px; border-radius: 4px; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>eprj3-forge 硬件工程核验报告 · lipo-555-clean</h1>
+    <div class="sub">工艺规范：JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) | 生成时间：2026-12-24T10:27:23.369Z | 耗时：1.04 ms</div>
+  </div>
+  <div class="score-box">
+    <div class="score-num">100</div>
+    <div>
+      <div style="font-weight:700;font-size:15px;">评级 A+ (PASS)</div>
+      <div style="font-size:12px;color:#94a3b8;">错误 0 · 警告 0 · 提示 0</div>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">板框尺寸</div><div class="kpi-val">45.72 × 30.48 mm</div></div>
+    <div class="kpi"><div class="kpi-label">铜层数 / 规则</div><div class="kpi-val">2 层 · 1oz</div></div>
+    <div class="kpi"><div class="kpi-label">器件 (SCH / PCB)</div><div class="kpi-val">6 / 6</div></div>
+    <div class="kpi"><div class="kpi-label">网络 / 走线 / 过孔</div><div class="kpi-val">4 / 5 / 2</div></div>
+    <div class="kpi"><div class="kpi-label">总布线长度</div><div class="kpi-val">35.57 mm</div></div>
+  </div>
+
+  <div class="card">
+    <h2>PCB 版图与缺陷空间定位视图 (SVG)</h2>
+    <div class="controls">
+      <label><input type="checkbox" checked onchange="toggleCls('layer-top', this.checked)"> Top 铜层 (红)</label>
+      <label><input type="checkbox" checked onchange="toggleCls('layer-bot', this.checked)"> Bottom 铜层 (蓝)</label>
+      <label><input type="checkbox" checked onchange="toggleCls('layer-via', this.checked)"> 过孔 (黄)</label>
+      <label><input type="checkbox" checked onchange="toggleCls('layer-comp', this.checked)"> 器件位号</label>
+      <label><input type="checkbox" checked onchange="toggleCls('layer-issue', this.checked)"> 缺陷标记 (!)</label>
+    </div>
+    <svg viewBox="-144 -144 2088 1488" preserveAspectRatio="xMidYMid meet">
+      <rect x="0" y="0" width="1800" height="1200" fill="#0f291e" stroke="#facc15" stroke-width="8.352" rx="8" />
+      <rect class="layer-bot" x="20" y="20" width="1760" height="1160" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-dasharray="12 8" stroke-width="2" />
+      <line class="layer-top" x1="220" y1="600" x2="650" y2="600" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBUS_5V | L1 | 0.813mm</title></line>
+<line class="layer-top" x1="650" y1="600" x2="740" y2="520" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBUS_5V | L1 | 0.813mm</title></line>
+<line class="layer-top" x1="650" y1="680" x2="1150" y2="680" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBAT | L1 | 0.813mm</title></line>
+<line class="layer-top" x1="1150" y1="680" x2="1230" y2="680" stroke="#ef4444" stroke-width="32" stroke-linecap="round"><title>VBAT | L1 | 0.813mm</title></line>
+<line class="layer-top" x1="1150" y1="600" x2="1420" y2="600" stroke="#ef4444" stroke-width="10" stroke-linecap="round"><title>LED_PWM | L1 | 0.254mm</title></line>
+      
+      <g class="layer-via"><circle cx="760" cy="480" r="12" fill="#eab308" stroke="#fef08a" stroke-width="1.5" /><circle cx="760" cy="480" r="6" fill="#0b1120" /><title>Via GND (0.30/0.61mm)</title></g>
+<g class="layer-via"><circle cx="1250" cy="480" r="12" fill="#eab308" stroke="#fef08a" stroke-width="1.5" /><circle cx="1250" cy="480" r="6" fill="#0b1120" /><title>Via GND (0.30/0.61mm)</title></g>
+      <g class="layer-comp"><rect x="196" y="582" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="220" y="613.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">J1</text><title>J1 | TYPE-C-16P | LCSC: C165948</title></g>
+<g class="layer-comp"><rect x="626" y="582" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="650" y="613.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">U1</text><title>U1 | TP4056 | LCSC: C720477</title></g>
+<g class="layer-comp"><rect x="1126" y="582" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="1150" y="613.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">U2</text><title>U2 | NE555DR | LCSC: C46749</title></g>
+<g class="layer-comp"><rect x="716" y="502" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="740" y="533.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">C1</text><title>C1 | 100nF | LCSC: C1525</title></g>
+<g class="layer-comp"><rect x="1206" y="502" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="1230" y="533.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">C2</text><title>C2 | 100nF | LCSC: C1525</title></g>
+<g class="layer-comp"><rect x="1396" y="582" width="48" height="36" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="2" /><text x="1420" y="613.3" text-anchor="middle" fill="#f8fafc" font-size="38" font-family="monospace">R1</text><title>R1 | 10k | LCSC: C25804</title></g>
+      
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>审查发现清单 (0)</h2>
+    <p style='color:#6ee7b7;'>未发现任何 DFM / 等效性 / 电热风险，工程已就绪！</p>
+  </div>
+
+  <div class="card"><h2>电源网络 IPC-2152 载流温升与直流压降分析</h2><table><thead><tr><th>网络</th><th>最窄线宽</th><th>总长</th><th>估算电流</th><th>10°C载流</th><th>预估温升</th><th>IR 压降</th><th>状态</th></tr></thead><tbody><tr>
+        <td><code>VBUS_5V</code></td>
+        <td>0.813 mm</td>
+        <td>13.98 mm</td>
+        <td>2 A</td>
+        <td>2.06 A</td>
+        <td>9.4 °C</td>
+        <td>17.6 mV</td>
+        <td><span class="sev sev-info">PASS</span></td>
+      </tr>
+<tr>
+        <td><code>VBAT</code></td>
+        <td>0.813 mm</td>
+        <td>14.73 mm</td>
+        <td>2 A</td>
+        <td>2.06 A</td>
+        <td>9.4 °C</td>
+        <td>18.5 mV</td>
+        <td><span class="sev sev-info">PASS</span></td>
+      </tr></tbody></table></div>
+
+  
+</main>
+<script>
+function toggleCls(cls, show) {
+  document.querySelectorAll('.' + cls).forEach(el => { el.style.display = show ? '' : 'none'; });
+}
+</script>
+</body>
+</html>

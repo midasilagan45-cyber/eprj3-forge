@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "eprj3-forge",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/midasilagan45-cyber/eprj3-forge",
+          "rules": [
+            {
+              "id": "DFM-001",
+              "shortDescription": {
+                "text": "走线线宽低于嘉立创工艺下限"
+              }
+            },
+            {
+              "id": "DFM-002",
+              "shortDescription": {
+                "text": "不同网络走线间距不足"
+              }
+            },
+            {
+              "id": "DFM-003",
+              "shortDescription": {
+                "text": "过孔孔径/焊环低于嘉立创制板下限"
+              }
+            },
+            {
+              "id": "DFM-004",
+              "shortDescription": {
+                "text": "器件位于板框之外"
+              }
+            },
+            {
+              "id": "DFM-006",
+              "shortDescription": {
+                "text": "铺铜保留了孤立死铜 (keepIsland=true)"
+              }
+            },
+            {
+              "id": "EQV-001",
+              "shortDescription": {
+                "text": "原理图器件在 PCB 中缺失"
+              }
+            },
+            {
+              "id": "BOM-001",
+              "shortDescription": {
+                "text": "部分器件缺少立创商城料号 (LCSC Part)"
+              }
+            },
+            {
+              "id": "PHY-001",
+              "shortDescription": {
+                "text": "电源网络走线载流温升或压降超标 (IPC-2152)"
+              }
+            },
+            {
+              "id": "SI-001",
+              "shortDescription": {
+                "text": "主控/IC 附近缺少就近去耦电容"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "DFM-001",
+          "level": "error",
+          "message": {
+            "text": "网络 VBUS_5V 走线 trk_bad_vbus 线宽为 0.089mm (3.50mil)，低于 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 最小要求 0.127mm (5.0mil)。 建议：将该走线加宽至至少 0.127mm，或切换更高阶工艺规格。"
+          },
+          "properties": {
+            "category": "DFM",
+            "netName": "VBUS_5V",
+            "layerId": 1,
+            "entityIds": [
+              "trk_bad_vbus"
+            ],
+            "measuredValue": 0.089,
+            "limitValue": 0.127,
+            "unit": "mm"
+          }
+        },
+        {
+          "ruleId": "DFM-002",
+          "level": "error",
+          "message": {
+            "text": "层 1 上网络 'SIG_A' (trk_siga) 与 'SIG_B' (trk_sigb) 边缘间距仅 0.025mm，低于最小安全间距 0.127mm。 建议：推挤或重布其中一条走线，确保铜皮边缘间距 ≥ 0.127mm。"
+          },
+          "properties": {
+            "category": "DFM",
+            "netName": "SIG_A",
+            "layerId": 1,
+            "entityIds": [
+              "trk_siga",
+              "trk_sigb"
+            ],
+            "measuredValue": 0.025,
+            "limitValue": 0.127,
+            "unit": "mm"
+          }
+        },
+        {
+          "ruleId": "DFM-003",
+          "level": "error",
+          "message": {
+            "text": "过孔 via_tiny (网络 GND) 钻孔 0.150mm / 外径 0.249mm / 焊环 0.050mm，不满足 JLCPCB 2-Layer 1oz Standard FR4 (1.6mm) 要求（孔径≥0.3mm, 外径≥0.45mm, 焊环≥0.075mm）。 建议：将过孔调整为标准推荐规格（如 0.3mm 孔 / 0.6mm 外径）。"
+          },
+          "properties": {
+            "category": "DFM",
+            "netName": "GND",
+            "entityIds": [
+              "via_tiny"
+            ],
+            "measuredValue": 0.05,
+            "limitValue": 0.075,
+            "unit": "mm"
+          }
+        },
+        {
+          "ruleId": "DFM-004",
+          "level": "error",
+          "message": {
+            "text": "器件 C1 坐标 (1620.0, 500.0) mil 超出 PCB 板框范围。 建议：将器件移回板框内并保持距板边至少 0.3mm（贴片器件建议 ≥ 1.0mm）。"
+          },
+          "properties": {
+            "category": "DFM",
+            "layerId": 1,
+            "entityIds": [
+              "pc_c1"
+            ]
+          }
+        },
+        {
+          "ruleId": "DFM-006",
+          "level": "warning",
+          "message": {
+            "text": "层 2 铺铜 GND_ISLAND (网络 GND) 开启了 keepIsland，可能形成浮空天线导致 EMI 辐射。 建议：关闭 keepIsland 移除死铜，或打地过孔将孤岛连接至参考平面。"
+          },
+          "properties": {
+            "category": "DFM",
+            "netName": "GND",
+            "layerId": 2,
+            "entityIds": [
+              "pour_island"
+            ]
+          }
+        },
+        {
+          "ruleId": "EQV-001",
+          "level": "error",
+          "message": {
+            "text": "原理图器件 R1 (4.7k) 未出现在 PCB 中。 建议：执行“更新/转换原理图到 PCB”并完成布局布线。"
+          },
+          "properties": {
+            "category": "EQUIVALENCE",
+            "entityIds": [
+              "sc_r1"
+            ]
+          }
+        },
+        {
+          "ruleId": "BOM-001",
+          "level": "note",
+          "message": {
+            "text": "1/2 个 PCB 器件未绑定标准 C 编号（如 C1），将无法一键导入嘉立创 SMT 贴片。 建议：为 BOM 器件补全立创商城 C 编号（例如 C25804），确保 PCBA 供应链匹配。"
+          },
+          "properties": {
+            "category": "BOM",
+            "entityIds": [
+              "pc_c1"
+            ],
+            "measuredValue": 1,
+            "limitValue": 0,
+            "unit": "parts"
+          }
+        },
+        {
+          "ruleId": "PHY-001",
+          "level": "error",
+          "message": {
+            "text": "电源网络 'VBUS_5V' 最窄线宽 0.089mm，在 2A 负载下预估温升 359.3°C，直流压降 296.0mV（10°C 温升安全载流仅 0.41A）。 建议：将 'VBUS_5V' 主干走线加宽至 ≥ 0.9mm，或改用电源铺铜并增加过孔并联。"
+          },
+          "properties": {
+            "category": "THERMAL",
+            "netName": "VBUS_5V",
+            "entityIds": [
+              "trk_bad_vbus"
+            ],
+            "measuredValue": 359.3,
+            "limitValue": 20,
+            "unit": "°C"
+          }
+        },
+        {
+          "ruleId": "SI-001",
+          "level": "warning",
+          "message": {
+            "text": "IC U1 距离最近的电容 C1 达 31.0mm（建议 ≤ 10mm），可能导致电源轨高频纹波与回流阻抗升高。 建议：在 U1 电源引脚 3–5mm 内放置 100nF 贴片去耦电容并就近打地孔。"
+          },
+          "properties": {
+            "category": "SI",
+            "entityIds": [
+              "pc_u1"
+            ],
+            "measuredValue": 31,
+            "limitValue": 10,
+            "unit": "mm"
+          }
+        }
+      ]
+    }
+  ]
+}
