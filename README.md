@@ -56,12 +56,12 @@
 
 | 序号 | 立项目标 | 验收指标 | 当前状态 | 复现验证命令 |
 | --- | --- | --- | --- | --- |
-| 1 | 官方 `.eprj3` CRDT 日志全解析与压缩 | 完整解析官方 `easyeda-eprj3-format` 示例及多文档日志，精确裁决 `ticket` 与墓碑，异常行不崩溃 | ✅ 已完成（官方示例 11 文件 / 33 文档 / 2,248 行，0 解析错误；案例 4 损坏行上报 `CRDT-001`） | `npm test` / `node dist/cli/main.js compact fixtures/case4-corrupt-crdt-guard` |
+| 1 | 官方 `.eprj3` CRDT 日志全解析与压缩 | 完整解析官方 `easyeda-eprj3-format` 示例及多文档日志，精确裁决 `ticket` 与墓碑，异常行不崩溃 | ✅ 已完成（官方示例 11 文件 / 33 文档 / 2,248 行，0 解析错误；案例 4 损坏行上报 `CRDT-001`；官方示例未随本仓库分发，见第六节的获取方式） | `npm test` / `node dist/cli/main.js compact fixtures/case4-corrupt-crdt-guard` |
 | 2 | 语义硬件图 + 2D 空间索引 + AI 上下文切片 | 支持按网络、2D 坐标区域、器件邻域、电源树切片；千线级板卡 Token 压缩 > 90%，空间检索较暴力 $O(N^2)$ 加速 > 5× | ⚠️ 部分达成：切片预估 Token 减少 93.5%–99.1%；3,000 走线时加速约 12.6×，但 1,000 走线约 4.5×，200 走线时索引反而更慢（约 0.5×） | `node dist/cli/main.js bench` |
 | 3 | 嘉立创工艺 DFM + 图板等效性 + 电热/阻抗物理场核验 | 覆盖 13 条核心规则（DFM/EQV/BOM/载流温升/微带线 $Z_0$/去耦/CRDT），支持 Text/JSON/SARIF/交互式 SVG-HTML 输出 | ✅ 已完成（阈值与公式依据见 `docs/physics-and-dfm-sources.md`；间距检查目前仅覆盖走线与走线） | `node dist/cli/main.js audit fixtures/case2-dfm-thermal-defects --format html --out demo/reports/case2-defects-report.html` |
 | 4 | 事务级 Patch DSL 与原子回滚护栏 | 支持 Dry-Run 预览、锁定器件保护、SHA-256 快照备份、提交后自动复验、回归自动回滚与手动回滚 | ✅ 已完成（Dry-Run 在临时副本上预演并给出预计得分；案例 2 修复后 0 错误；回滚后 SHA-256 与原文件一致） | `node dist/cli/main.js patch fixtures/case2-dfm-thermal-defects --plan fixtures/case2-fix-plan.json` |
 | 5 | 标准 MCP Server 与 EasyEDA Pro CLI 桥接 | 提供 8 个 MCP 2024-11-05 JSON-RPC 工具；自动探测 `lceda-pro`/`easyeda-pro`，无桌面端时优雅降级全离线运行 | ✅ 已完成（MCP 工具经单元测试调用验证；桌面端桥接仅验证了“未安装时离线降级”路径，尚未在安装了嘉立创 EDA 桌面端的机器上实测） | `node dist/cli/main.js bridge status` & `npm test` |
-| 6 | 自动化测试套件与 CI 门禁 | ≥ 3 个可运行完整工程案例，单元测试 100% 通过，提供 GitHub Actions CI 工作流 | ✅ 已完成（4 组内置工程 + 官方示例工程，33/33 测试全通；CI 以示例文件 `docs/ci-workflow-example.yml` 提供，复制到 `.github/workflows/` 后生效） | `npm run typecheck && npm run build && npm test` |
+| 6 | 自动化测试套件与 CI 门禁 | ≥ 3 个可运行完整工程案例，单元测试 100% 通过，提供 GitHub Actions CI 工作流 | ✅ 已完成（4 组内置工程；干净克隆运行 30 项通过、3 项官方示例测试跳过，按第六节放入官方示例后 33/33 全通；CI 以示例文件 `docs/ci-workflow-example.yml` 提供，复制到 `.github/workflows/` 后生效） | `npm run typecheck && npm run build && npm test` |
 
 ---
 
@@ -159,6 +159,15 @@ node dist/cli/main.js compact fixtures/case4-corrupt-crdt-guard
 空间索引的收益随规模增大才显现：小板上建索引的开销大于收益。
 
 > 在官方 `easyeda/easyeda-eprj3-format/example/eprj3-example` 真实多文档工程（11 文件、33 嵌入文档、2,248 行日志、166 条墓碑）上实测：解析约 **15 ms**，全量核验约 **0.9 ms**，检出 `VCC` 网络 12 焊盘未布通（`EQV-003`），12/12 物理器件图板匹配。
+
+官方示例未随本仓库分发。复现官方示例相关的 3 项测试：
+
+```bash
+git clone --depth 1 https://github.com/easyeda/easyeda-eprj3-format official-refs/easyeda-eprj3-format
+npm test
+```
+
+也可以用环境变量 `EPRJ3_OFFICIAL_EXAMPLE` 指向已有的 `eprj3-example` 目录。未提供时这 3 项测试会跳过，其余 30 项照常运行。
 
 
 ---

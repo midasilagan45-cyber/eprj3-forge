@@ -16,7 +16,14 @@ import {
 } from "../src/index.js";
 
 const FIXTURES = path.resolve(import.meta.dirname, "../fixtures");
-const OFFICIAL = path.resolve(import.meta.dirname, "../../research/official-refs/easyeda-eprj3-format/example/eprj3-example");
+// Official example: set EPRJ3_OFFICIAL_EXAMPLE, or clone easyeda/easyeda-eprj3-format into ./official-refs (gitignored).
+// The sibling research path is kept for the local development layout.
+const OFFICIAL_CANDIDATES = [
+  process.env.EPRJ3_OFFICIAL_EXAMPLE,
+  path.resolve(import.meta.dirname, "../official-refs/easyeda-eprj3-format/example/eprj3-example"),
+  path.resolve(import.meta.dirname, "../../research/official-refs/easyeda-eprj3-format/example/eprj3-example"),
+].filter((p): p is string => Boolean(p));
+const OFFICIAL = OFFICIAL_CANDIDATES.find((p) => fs.existsSync(p)) ?? OFFICIAL_CANDIDATES[OFFICIAL_CANDIDATES.length - 1];
 const CASE2 = "case2-dfm-thermal-defects";
 
 function copyFixtureToTemp(name: string): string {

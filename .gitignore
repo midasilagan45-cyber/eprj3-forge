@@ -4,3 +4,5 @@ dist/
 .DS_Store
 .eprj3-forge-tx/
 coverage/
+official-refs/
+__pycache__/
