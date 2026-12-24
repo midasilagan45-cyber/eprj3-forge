@@ -1,41 +1,22 @@
 #!/usr/bin/env python3
+"""Render the eprj3-forge demo video from LIVE CLI output.
+
+Every terminal line shown is captured from the built CLI at render time, on a
+temporary copy of the fixtures. Long lines are wrapped (never truncated), and the
+renderer fails if any line would not fit, so clipped text cannot slip through.
+"""
+import json
 import os
+import shutil
 import subprocess
 import tempfile
+import unicodedata
+
 from PIL import Image, ImageDraw, ImageFont
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_MP4 = os.path.join(REPO, "demo", "eprj3-forge-demo.mp4")
-
-def run_cmd(args):
-    p = subprocess.run(args, cwd=REPO, capture_output=True, text=True)
-    return (p.stdout + p.stderr).strip()
-
-def find_font(size, mono=False):
-    candidates = (
-        [
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-            "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-        ]
-        if mono
-        else [
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-            "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        ]
-    )
-    for path in candidates:
-        if os.path.exists(path):
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                pass
-    return ImageFont.load_default()
+CLI = ["node", os.path.join(REPO, "dist", "cli", "main.js")]
 
 W, H = 1280, 720
 BG = (11, 17, 32)
@@ -48,157 +29,292 @@ RED = (248, 113, 113)
 TEXT = (241, 245, 249)
 MUTED = (148, 163, 184)
 
-F_TITLE = find_font(36)
-F_SUB = find_font(20)
-F_HEAD = find_font(24)
-F_BODY = find_font(18)
-F_MONO = find_font(15, mono=True)
+SANS = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
+MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 
-def draw_slide(step_tag, title, subtitle, terminal_lines, footer_note, accent=ACCENT):
+
+def font(path, size):
+    return ImageFont.truetype(path, size)
+
+
+F_TITLE = font(SANS, 34)
+F_SUB = font(SANS, 19)
+F_TAG = font(SANS, 19)
+F_FOOT = font(SANS, 18)
+MONO_SIZE = 14
+LINE_H = 17
+F_MONO = font(MONO, MONO_SIZE)
+F_CJK = font(SANS, MONO_SIZE)
+
+CARD_L, CARD_R = 40, W - 40
+TEXT_L = 60
+TEXT_R = CARD_R - 20
+TEXT_TOP = 222
+TEXT_BOTTOM = H - 72 - 12
+MAX_ROWS = (TEXT_BOTTOM - TEXT_TOP) // LINE_H
+
+
+def is_wide(ch):
+    return unicodedata.east_asian_width(ch) in ("W", "F") or ord(ch) > 0x2E80
+
+
+def char_font(ch):
+    return F_CJK if is_wide(ch) else F_MONO
+
+
+def text_width(s):
+    return sum(char_font(c).getlength(c) for c in s)
+
+
+def draw_mixed(d, x, y, s, fill):
+    for c in s:
+        f = char_font(c)
+        d.text((x, y), c, fill=fill, font=f)
+        x += f.getlength(c)
+    return x
+
+
+def wrap(line, width):
+    """Wrap a line to width px. Continuation lines are indented; breaks prefer spaces."""
+    if text_width(line) <= width:
+        return [line]
+    indent = "    "
+    out = []
+    cur = ""
+    prefix = ""
+    while line:
+        limit = width - text_width(prefix)
+        if text_width(line) <= limit:
+            out.append(prefix + line)
+            break
+        cut = 0
+        acc = 0.0
+        for i, c in enumerate(line):
+            acc += char_font(c).getlength(c)
+            if acc > limit:
+                break
+            cut = i + 1
+        cut = max(cut, 1)
+        space = line.rfind(" ", 0, cut)
+        if space > cut * 0.5:
+            cut = space + 1
+        out.append(prefix + line[:cut].rstrip())
+        line = line[cut:].lstrip() if line[cut - 1] == " " else line[cut:]
+        prefix = indent
+    return out
+
+
+def run(args, cwd=REPO):
+    p = subprocess.run(args, cwd=cwd, capture_output=True, text=True)
+    return (p.stdout + p.stderr).rstrip("\n"), p.returncode
+
+
+def sha256(path):
+    import hashlib
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def summarize_tx(js, include_unresolved=True):
+    """Readable summary of a transaction record, keeping every decision-relevant field."""
+    o = json.loads(js)
+    out = [
+        f"status: {o['status']}    evaluation: {o['evaluation']}",
+        f"before: score {o['beforeScore']}/100, errors {o['beforeErrors']}, warnings {o['beforeWarnings']}",
+        f"after:  score {o['afterScore']}/100, errors {o['afterErrors']}, warnings {o['afterWarnings']}"
+        + ("   (projected on temporary copy)" if o["status"] == "dry-run" else "   (verified after write)"),
+        f"appendedLines: {o['appendedLines']}    modifiedFiles: {', '.join(o['modifiedFiles']) or '-'}",
+        "changes:",
+    ]
+    out += ["  - " + c for c in o["changes"]]
+    out.append("warnings: " + ("; ".join(o["warnings"]) if o["warnings"] else "none"))
+    if include_unresolved:
+        if o["unresolved"]:
+            out.append("unresolved:")
+            out += [f"  - [{u['severity'].upper()}][{u['ruleId']}] {u['message']}" for u in o["unresolved"]]
+        else:
+            out.append("unresolved: none (no errors or warnings remain)")
+    return out
+
+
+def compact_tx(js):
+    """Drop volatile ids/timestamps so the demo is reproducible; keep every other field."""
+    obj = json.loads(js)
+    obj.pop("txId", None)
+    obj.pop("timestamp", None)
+    if "projectDir" in obj:
+        obj["projectDir"] = "<copy of fixtures/case2-dfm-thermal-defects>"
+    return json.dumps(obj, indent=2, ensure_ascii=False)
+
+
+def line_color(line):
+    s = line.lstrip()
+    if s.startswith("$ "):
+        return ACCENT
+    if "[ERROR]" in s or "BLOCKED" in s or "[FAIL]" in s:
+        return RED
+    if "[WARNING]" in s or "[WARN]" in s:
+        return AMBER
+    if any(k in s for k in ("PASS", "100/100", "passed", '"committed"', '"ok": true', "verified")):
+        return GREEN
+    return TEXT
+
+
+def draw_slide(tag, title, subtitle, lines, footer, accent):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-
-    # Top accent bar
     d.rectangle([0, 0, W, 6], fill=accent)
-    # Header badge
-    d.rounded_rectangle([40, 28, 360, 62], radius=8, fill=(30, 41, 59), outline=accent, width=2)
-    d.text((56, 35), step_tag, fill=accent, font=F_SUB)
-    d.text((W - 390, 35), "#JLC EDA AI Contest 2026-2027", fill=MUTED, font=F_SUB)
 
-    # Title & subtitle
-    d.text((40, 82), title, fill=TEXT, font=F_TITLE)
-    d.text((40, 132), subtitle, fill=MUTED, font=F_SUB)
+    tag_w = d.textlength(tag, font=F_TAG)
+    d.rounded_rectangle([40, 28, 40 + tag_w + 32, 62], radius=8, fill=(30, 41, 59), outline=accent, width=2)
+    d.text((56, 34), tag, fill=accent, font=F_TAG)
+    right = "#嘉立创EDA AI生态热身赛"
+    d.text((W - 40 - d.textlength(right, font=F_SUB), 35), right, fill=MUTED, font=F_SUB)
 
-    # Terminal / output card
-    d.rounded_rectangle([40, 175, W - 40, H - 72], radius=12, fill=CARD, outline=BORDER, width=2)
-    # Terminal dots
+    assert d.textlength(title, font=F_TITLE) <= W - 80, "title too wide: " + title
+    assert d.textlength(subtitle, font=F_SUB) <= W - 80, "subtitle too wide: " + subtitle
+    d.text((40, 80), title, fill=TEXT, font=F_TITLE)
+    d.text((40, 130), subtitle, fill=MUTED, font=F_SUB)
+
+    d.rounded_rectangle([CARD_L, 172, CARD_R, H - 72], radius=12, fill=CARD, outline=BORDER, width=2)
     for i, c in enumerate([RED, AMBER, GREEN]):
-        d.ellipse([60 + i * 22, 190, 72 + i * 22, 202], fill=c)
-    d.line([40, 214, W - 40, 214], fill=BORDER, width=1)
+        d.ellipse([60 + i * 22, 187, 72 + i * 22, 199], fill=c)
+    d.line([CARD_L, 211, CARD_R, 211], fill=BORDER, width=1)
 
-    y = 228
-    for line in terminal_lines[:22]:
-        color = TEXT
-        if line.startswith("$ "):
-            color = ACCENT
-        elif "[ERROR]" in line or "BLOCKED" in line or "FAIL" in line:
-            color = RED
-        elif "[WARN" in line or "WARN]" in line:
-            color = AMBER
-        elif "PASS" in line or "100/100" in line or "12 passed" in line or "committed" in line or "ok" in line:
-            color = GREEN
-        d.text((60, y), line[:112], fill=color, font=F_MONO)
-        y += 20
+    rows = []
+    for line in lines:
+        color = line_color(line)
+        for piece in wrap(line.replace("\t", "  "), TEXT_R - TEXT_L):
+            rows.append((piece, color))
+    if len(rows) > MAX_ROWS:
+        raise SystemExit(f"slide '{tag}' needs {len(rows)} rows, only {MAX_ROWS} fit")
+    y = TEXT_TOP
+    for piece, color in rows:
+        end_x = draw_mixed(d, TEXT_L, y, piece, color)
+        assert end_x <= TEXT_R + 1, "row overflow: " + piece
+        y += LINE_H
 
-    # Footer
-    d.text((40, H - 48), footer_note, fill=MUTED, font=F_BODY)
+    assert d.textlength(footer, font=F_FOOT) <= W - 80, "footer too wide: " + footer
+    d.text((40, H - 46), footer, fill=MUTED, font=F_FOOT)
     return img
 
-# Capture LIVE outputs from eprj3-forge
-out_c1 = run_cmd(["node", "dist/cli/main.js", "audit", "fixtures/case1-lipo-555-clean", "--strict"])
-out_c2 = run_cmd(["node", "dist/cli/main.js", "audit", "fixtures/case2-dfm-thermal-defects"])
-out_c2_dry = run_cmd(["node", "dist/cli/main.js", "patch", "fixtures/case2-dfm-thermal-defects", "--plan", "fixtures/case2-fix-plan.json"])
-out_c3 = run_cmd(["node", "dist/cli/main.js", "audit", "fixtures/case3-4layer-usb-stm32"])
-out_c4 = run_cmd(["node", "dist/cli/main.js", "audit", "fixtures/case4-corrupt-crdt-guard"])
-out_test = run_cmd(["npm", "test"])
-out_bench = run_cmd(["node", "dist/cli/main.js", "bench", "--json"])
 
-slides = [
-    (
-        "1 / 6 · OVERVIEW",
-        "eprj3-forge: Semantic Graph & Transactional MCP Engine",
-        "Tools Ecosystem Track | Zero-Dependency TypeScript CLI + SDK + MCP + CI Gate for EasyEDA Pro (.eprj3)",
-        [
-            "$ eprj3-forge --help",
-            "Target Users: Hardware Engineers, AI Agents (Claude/Codex/Cursor/OpenCode/JLC Agent), CI Pipelines",
-            "",
-            "Core Problems Solved:",
-            "  1. .eprj3 CRDT Log Complexity & LLM Context Overflow (100K+ tokens -> 96-99% sliced)",
-            "  2. Zero Transactional Guardrails -> Monotonic Tickets + Dry-Run + SHA-256 Snapshot + Rollback",
-            "  3. Offline JLCPCB DFM (2/4/6-Layer) + SCH<->PCB Equivalence + IPC-2152 Thermal + Microstrip Z0",
-            "  4. Standard MCP 2024-11-05 Server (8 tools) + EasyEDA Pro CLI (lceda-pro) Bridge + SVG/SARIF",
-            "",
-            "GitHub: https://github.com/midasilagan45-cyber/eprj3-forge  |  MIT License  |  Zero Paid APIs",
-        ],
-        "Mandatory Contest Topic: #嘉立创EDA AI生态热身赛",
-        ACCENT,
-    ),
-    (
-        "2 / 6 · CASE 1 (CLEAN BOARD)",
-        "Case 1: 2-Layer Type-C LiPo 555 Board — 100/100 A+ PASS",
-        "Full SCH<->PCB Equivalence, LCSC BOM Verification, and IPC-2152 Thermal Ampacity Check",
-        ["$ node dist/cli/main.js audit fixtures/case1-lipo-555-clean --strict"] + out_c1.splitlines(),
-        "Exit Code 0: Ready for JLCPCB Manufacturing & GitHub Actions CI Gate (--strict)",
-        GREEN,
-    ),
-    (
-        "3 / 6 · CASE 2 (DEFECTS)",
-        "Case 2: Multi-Domain Defect Stress Board (8 Rules Caught)",
-        "Detects DFM Trace Width, Spatial Clearance, Tiny Vias, Out-of-Bounds, Islands, Equivalence & Thermal",
-        ["$ node dist/cli/main.js audit fixtures/case2-dfm-thermal-defects"] + out_c2.splitlines(),
-        "Interactive SVG/HTML report pinpoints every violation at exact (x, y) mil coordinates.",
-        RED,
-    ),
-    (
-        "4 / 6 · TRANSACTIONAL ECO",
-        "Declarative Patch DSL: Dry-Run Preview, Commit & Rollback",
-        "Safe CRDT Ticket Appends with Atomic Snapshot, Regression Auto-Rollback & SHA-256 Verification",
-        ["$ node dist/cli/main.js patch fixtures/case2-dfm-thermal-defects --plan fixtures/case2-fix-plan.json"]
-        + out_c2_dry.splitlines()[:19],
-        "Default --dry-run touches 0 bytes; --apply commits with snapshot; tx rollback restores byte-for-byte.",
-        ACCENT,
-    ),
-    (
-        "5 / 6 · 4-LAYER SI & ANOMALY GUARD",
-        "Case 3 (4-Layer Microstrip Z0) & Case 4 (CRDT Anomaly Guard)",
-        "Auto-detects JLC04161H-7628 Stackup, Flags SPI_CLK Impedance Mismatch & Handles Corrupt Logs Gracefully",
-        ["$ node dist/cli/main.js audit fixtures/case3-4layer-usb-stm32"]
-        + out_c3.splitlines()[:9]
-        + ["", "$ node dist/cli/main.js audit fixtures/case4-corrupt-crdt-guard"]
-        + out_c4.splitlines()[:8],
-        "Graceful error recovery: malformed CRDT lines emit CRDT-001 instead of crashing; locked parts protected.",
-        AMBER,
-    ),
-    (
-        "6 / 6 · VERIFIED TESTS & BENCHMARKS",
-        "12/12 Vitest Pass | 12.4x Spatial Speedup | 96-99% Token Cut",
-        "Reproducible Benchmark on 3,000-Track PCB + Real Official easyeda/eprj3-example Verification (0.86ms)",
-        ["$ npm test"]
-        + [l for l in out_test.splitlines() if "passed" in l or "Test Files" in l or "Duration" in l][:5]
-        + ["", "$ node dist/cli/main.js bench (3,000 tracks, 600 vias, 400 components):"]
-        + out_bench.splitlines()[-15:],
-        "Reproduce anytime: npm install && npm run build && npm test && npm run bench  |  #嘉立创EDA AI生态热身赛",
-        GREEN,
-    ),
-]
+def main():
+    work = tempfile.mkdtemp(prefix="eprj3-demo-")
+    try:
+        c2 = os.path.join(work, "case2")
+        shutil.copytree(os.path.join(REPO, "fixtures", "case2-dfm-thermal-defects"), c2)
+        pcb = os.path.join(c2, "pcb", "PCB1.epcb2")
+        plan = os.path.join(REPO, "fixtures", "case2-fix-plan.json")
+        sha_before = sha256(pcb)
 
-with tempfile.TemporaryDirectory() as tmp:
-    concat_lines = []
-    durations = [6, 6, 7, 7, 7, 7]
-    for idx, (tag, title, sub, lines, foot, col) in enumerate(slides):
-        png_path = os.path.join(tmp, f"slide_{idx:02d}.png")
-        img = draw_slide(tag, title, sub, lines, foot, col)
-        img.save(png_path)
-        concat_lines.append(f"file '{png_path}'")
-        concat_lines.append(f"duration {durations[idx]}")
-    # Repeat last frame per ffmpeg concat demuxer requirement
-    concat_lines.append(f"file '{os.path.join(tmp, f'slide_{len(slides)-1:02d}.png')}'")
+        c1, _ = run(CLI + ["audit", "fixtures/case1-lipo-555-clean", "--strict"])
+        c2_before, _ = run(CLI + ["audit", c2])
+        dry, _ = run(CLI + ["patch", c2, "--plan", plan])
+        assert sha256(pcb) == sha_before, "dry-run modified the project"
+        applied, _ = run(CLI + ["patch", c2, "--plan", plan, "--apply"])
+        tx = json.loads(applied)["txId"]
+        c2_after, _ = run(CLI + ["audit", c2])
+        sha_applied = sha256(pcb)
+        rb, _ = run(CLI + ["tx", "rollback", c2, "--tx", tx])
+        sha_after = sha256(pcb)
+        assert sha_after == sha_before, "rollback did not restore bytes"
+        c3, _ = run(CLI + ["audit", "fixtures/case3-4layer-usb-stm32"])
+        c4, _ = run(CLI + ["audit", "fixtures/case4-corrupt-crdt-guard"])
+        tests, _ = run(["npm", "test"])
+        bench, _ = run(CLI + ["bench", "--json"])
 
-    list_file = os.path.join(tmp, "slides.txt")
-    with open(list_file, "w") as f:
-        f.write("\n".join(concat_lines) + "\n")
+        dry_obj = json.loads(dry)
+        app_obj = json.loads(applied)
+        assert dry_obj["status"] == "dry-run" and app_obj["status"] == "committed"
+        assert app_obj["afterErrors"] == 0
 
-    subprocess.run(
-        [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", list_file,
-            "-vf", "fps=30,format=yuv420p",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
-            "-movflags", "+faststart",
-            OUT_MP4,
-        ],
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+        test_lines = [l.strip() for l in tests.splitlines() if ("passed" in l or "Test Files" in l)]
+        bench_rows = json.loads(bench)
 
-print("Generated demo video:", OUT_MP4, os.path.getsize(OUT_MP4), "bytes")
+        slides = [
+            ("1 / 8 · OVERVIEW",
+             "eprj3-forge: Semantic Graph & Transactional MCP Engine",
+             "Tools Ecosystem Track | Zero-runtime-dependency TypeScript CLI + SDK + MCP + CI gate for EasyEDA Pro (.eprj3)",
+             ["$ node dist/cli/main.js --help"] + run(CLI + ["--help"])[0].splitlines(),
+             "Open source (MIT): https://github.com/midasilagan45-cyber/eprj3-forge",
+             ACCENT, 9),
+            ("2 / 8 · CASE 1 (CLEAN BOARD)",
+             "Case 1: 2-Layer Type-C LiPo 555 Board — 100/100 A+ PASS",
+             "SCH<->PCB equivalence, LCSC BOM readiness, conservative trace ampacity estimate",
+             ["$ node dist/cli/main.js audit fixtures/case1-lipo-555-clean --strict"] + c1.splitlines(),
+             "Exit code 0: passes the strict CI gate (--strict).",
+             GREEN, 8),
+            ("3 / 8 · CASE 2 (DEFECTS)",
+             "Case 2: Multi-Domain Defect Board — 0/100, 6 Errors",
+             "Trace width, clearance, via, board edge, copper island, SCH<->PCB equivalence, ampacity, BOM",
+             ["$ node dist/cli/main.js audit fixtures/case2-dfm-thermal-defects"] + c2_before.splitlines(),
+             "Same findings are exported as SARIF 2.1.0 and as an interactive SVG/HTML report.",
+             RED, 10),
+            ("4 / 8 · DRY-RUN PREVIEW",
+             "Patch DSL Dry-Run: Projected Result on a Temporary Copy",
+             f"Projected {dry_obj['beforeScore']}/100, {dry_obj['beforeErrors']} errors  ->  {dry_obj['afterScore']}/100, {dry_obj['afterErrors']} errors | project bytes unchanged",
+             ["$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json"] + summarize_tx(dry),
+             "Dry-run writes the patched file into a temporary copy, audits it, and leaves the real project untouched.",
+             ACCENT, 11),
+            ("5 / 8 · APPLY & RE-AUDIT",
+             f"Apply with SHA-256 Snapshot: {app_obj['beforeScore']}/100 -> {app_obj['afterScore']}/100, Errors {app_obj['beforeErrors']} -> {app_obj['afterErrors']}",
+             "Clearance repair moves SIG_B; missing schematic R1 is placed on the PCB using its embedded footprint",
+             ["$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json --apply"]
+             + summarize_tx(applied, include_unresolved=False)
+             + ["", "$ node dist/cli/main.js audit <case2>"] + c2_after.splitlines(),
+             "Verified after write: 0 errors, 0 warnings, PASS. Remaining info: placed R1 has no LCSC part number.",
+             GREEN, 12),
+            ("6 / 8 · ROLLBACK",
+             "Rollback Restores the PCB Byte-for-Byte (SHA-256 Verified)",
+             "Snapshot checksum is verified before restore; a tampered snapshot is refused",
+             [f"$ sha256sum pcb/PCB1.epcb2      (before any patch)",
+              f"  {sha_before}",
+              "$ node dist/cli/main.js patch <case2> --plan fixtures/case2-fix-plan.json --apply",
+              f"  status: {app_obj['status']}, score {app_obj['beforeScore']} -> {app_obj['afterScore']}, errors {app_obj['beforeErrors']} -> {app_obj['afterErrors']}",
+              f"$ sha256sum pcb/PCB1.epcb2      (after --apply)",
+              f"  {sha_applied}",
+              "$ node dist/cli/main.js tx rollback <case2> --tx <txId>"]
+             + ["  " + l for l in json.dumps(json.loads(rb), indent=2).splitlines()]
+             + [f"$ sha256sum pcb/PCB1.epcb2      (after rollback)",
+                f"  {sha_after}",
+                "",
+                "before == after rollback: " + ("IDENTICAL" if sha_after == sha_before else "DIFFERENT")],
+             "Every patch is appended as new CRDT records with monotonic tickets; rollback restores the snapshot bytes.",
+             AMBER, 9),
+            ("7 / 8 · CASES 3 & 4",
+             "Case 3 (4-Layer Microstrip Z0) & Case 4 (CRDT Corrupt-Log Guard)",
+             "JLC04161H-7628 stackup (H=0.2104mm, Er=4.4) | Hammerstad-Jensen Z0 | malformed line reported as CRDT-001",
+             ["$ node dist/cli/main.js audit fixtures/case3-4layer-usb-stm32"] + c3.splitlines()
+             + ["", "$ node dist/cli/main.js audit fixtures/case4-corrupt-crdt-guard"] + c4.splitlines(),
+             "Impedance is a quasi-static single-ended estimate without solder-mask correction.",
+             ACCENT, 10),
+            ("8 / 8 · TESTS & BENCHMARK",
+             "Tests Pass | Spatial Index Benchmark | Reproducible Locally",
+             "Suite covers parser, audit, remediation, rollback, corrupt input, and MCP tools",
+             ["$ npm test"] + test_lines
+             + ["", "$ node dist/cli/main.js bench --json",
+                "scale                  tracks  spatial(ms)  brute(ms)  speedup  netSliceTokens-  regionSliceTokens-"]
+             + [f"{r['scale']:<22} {r['tracks']:>6}  {r['spatialAuditMs']:>11}  {r['bruteForceClrMs']:>9}  {str(r['spatialSpeedupX']) + 'x':>7}  {str(r['netSliceTokenReductionPct']) + '%':>15}  {str(r['regionSliceTokenReductionPct']) + '%':>18}" for r in bench_rows],
+             "Reproduce: npm install && npm run build && npm test && npm run bench",
+             GREEN, 9),
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            concat = []
+            for i, (tag, title, sub, lines, foot, col, dur) in enumerate(slides):
+                png = os.path.join(tmp, f"slide_{i:02d}.png")
+                draw_slide(tag, title, sub, lines, foot, col).save(png)
+                concat += [f"file '{png}'", f"duration {dur}"]
+            concat.append(f"file '{png}'")
+            lst = os.path.join(tmp, "slides.txt")
+            open(lst, "w").write("\n".join(concat) + "\n")
+            subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", lst,
+                            "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                            "-movflags", "+faststart", OUT_MP4], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        print("Generated", OUT_MP4, os.path.getsize(OUT_MP4), "bytes")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
