@@ -80,12 +80,16 @@ export interface ValidationIssue {
  */
 export function validatePatchPlan(plan: PatchPlan): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  if (!plan || !Array.isArray(plan.ops) || plan.ops.length === 0) {
+  if (!plan || typeof plan !== "object" || !Array.isArray(plan.ops) || plan.ops.length === 0) {
     issues.push({ opIndex: -1, op: "plan", message: "Patch plan must contain at least one operation." });
     return issues;
   }
 
   plan.ops.forEach((item, idx) => {
+    if (!item || typeof item !== "object" || typeof (item as { op?: unknown }).op !== "string") {
+      issues.push({ opIndex: idx, op: "unknown", message: "Each operation must be an object with a string 'op'" });
+      return;
+    }
     switch (item.op) {
       case "widen_net_tracks":
         if (!item.net?.trim()) issues.push({ opIndex: idx, op: item.op, message: "net must be non-empty" });

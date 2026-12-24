@@ -210,7 +210,7 @@ export function applyHardwarePatch(projectPath: string, plan: PatchPlan, options
 
   const txId = "tx-" + Date.now() + "-" + crypto.randomBytes(3).toString("hex");
   const timestamp = new Date().toISOString();
-  const description = plan.description ?? "Patch (" + (plan?.ops?.length ?? 0) + " ops)";
+  const description = plan?.description ?? "Patch (" + (plan?.ops?.length ?? 0) + " ops)";
 
   const base = {
     txId,

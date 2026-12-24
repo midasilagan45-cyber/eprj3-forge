@@ -198,10 +198,12 @@ describe("4. Case 3 — 4-Layer High-Speed STM32/USB-C Stackup, Impedance Z0 & S
 });
 
 describe("5. Physics Solvers, Spatial Geometry & CRDT Compaction", () => {
-  it("computes accurate IPC-2152 ampacity and Hammerstad-Jensen microstrip Z0", () => {
+  it("computes conservative curve-fit ampacity and Hammerstad-Jensen microstrip Z0", () => {
+    // Conservative curve (k = 0.024): half of the legacy external curve (k = 0.048)
     const i10 = ipcTraceMaxCurrentA(0.5, 1, 10, true);
-    expect(i10).toBeGreaterThan(1.0);
-    expect(i10).toBeLessThan(1.8);
+    expect(i10).toBeGreaterThan(0.6);
+    expect(i10).toBeLessThan(0.9);
+    expect(ipcTraceMaxCurrentA(0.5, 1, 10, false)).toBeCloseTo(i10 * 2, 6);
 
     const dt = ipcTraceTempRiseC(i10, 0.5, 1, true);
     expect(dt).toBeCloseTo(10, 1);
