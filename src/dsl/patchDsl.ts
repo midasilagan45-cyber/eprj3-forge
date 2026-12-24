@@ -45,6 +45,23 @@ export type HardwarePatchOp =
       op: "fix_undersized_vias";
       minHoleMm: number;
       minDiameterMm: number;
+    }
+  | {
+      /** Move one axis-aligned track of every violating pair to restore copper clearance. */
+      op: "fix_track_clearance";
+      netA?: string;
+      netB?: string;
+      minClearanceMm?: number;
+      marginMm?: number;
+      forceLocked?: boolean;
+    }
+  | {
+      /** Place a schematic component that is missing on the PCB, using its embedded footprint. */
+      op: "place_missing_pcb_component";
+      designator: string;
+      xMil?: number;
+      yMil?: number;
+      angle?: number;
     };
 
 export interface PatchPlan {
@@ -108,6 +125,23 @@ export function validatePatchPlan(plan: PatchPlan): ValidationIssue[] {
       case "fix_undersized_vias":
         if (!(item.minHoleMm >= 0.15 && item.minDiameterMm >= item.minHoleMm + 0.15)) {
           issues.push({ opIndex: idx, op: item.op, message: "Invalid via target dimensions" });
+        }
+        break;
+      case "fix_track_clearance":
+        if (item.minClearanceMm !== undefined && !(item.minClearanceMm > 0 && item.minClearanceMm <= 10)) {
+          issues.push({ opIndex: idx, op: item.op, message: `minClearanceMm (${item.minClearanceMm}) must be within (0, 10] mm` });
+        }
+        if (item.marginMm !== undefined && !(item.marginMm >= 0 && item.marginMm <= 5)) {
+          issues.push({ opIndex: idx, op: item.op, message: `marginMm (${item.marginMm}) must be within [0, 5] mm` });
+        }
+        break;
+      case "place_missing_pcb_component":
+        if (!item.designator?.trim()) issues.push({ opIndex: idx, op: item.op, message: "designator must be non-empty" });
+        if ((item.xMil === undefined) !== (item.yMil === undefined)) {
+          issues.push({ opIndex: idx, op: item.op, message: "xMil and yMil must be given together" });
+        }
+        if (item.xMil !== undefined && (!Number.isFinite(item.xMil) || !Number.isFinite(item.yMil))) {
+          issues.push({ opIndex: idx, op: item.op, message: "xMil and yMil must be finite numbers" });
         }
         break;
       default:

@@ -1,31 +1,12 @@
 {
-  "description": "Auto-remediate VBUS_5V thermal/DFM trace width, tiny vias, floating copper islands, out-of-bounds C1, and missing LCSC part",
+  "description": "Auto-remediate VBUS_5V thermal/DFM trace width, SIG_A/SIG_B clearance, tiny via, floating copper island, out-of-bounds C1, missing LCSC part, and schematic R1 missing on the PCB",
   "ops": [
-    {
-      "op": "widen_net_tracks",
-      "net": "VBUS_5V",
-      "minWidthMm": 0.8
-    },
-    {
-      "op": "fix_undersized_vias",
-      "minHoleMm": 0.3,
-      "minDiameterMm": 0.6
-    },
-    {
-      "op": "fix_pour_islands",
-      "keepIsland": false
-    },
-    {
-      "op": "move_component",
-      "designator": "C1",
-      "xMil": 520,
-      "yMil": 500
-    },
-    {
-      "op": "set_component_attr",
-      "designator": "C1",
-      "key": "LCSC Part",
-      "value": "C19702"
-    }
+    { "op": "widen_net_tracks", "net": "VBUS_5V", "minWidthMm": 1.7 },
+    { "op": "fix_track_clearance", "netA": "SIG_A", "netB": "SIG_B" },
+    { "op": "fix_undersized_vias", "minHoleMm": 0.3, "minDiameterMm": 0.6 },
+    { "op": "fix_pour_islands", "keepIsland": false },
+    { "op": "move_component", "designator": "C1", "xMil": 520, "yMil": 500 },
+    { "op": "set_component_attr", "designator": "C1", "key": "LCSC Part", "value": "C19702" },
+    { "op": "place_missing_pcb_component", "designator": "R1" }
   ]
 }

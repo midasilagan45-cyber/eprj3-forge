@@ -12,4 +12,4 @@
 {"type":"COMPONENT","ticket":19,"id":"sc_r1"}||{"layerId":0,"x":900,"y":500,"angle":0,"rotation":0,"locked":false,"attrs":{"Unique ID":"uid_R1","DeviceName":"{\"name\":\"4.7k\",\"uuid\":\"dev_R1\"}"}}|
 {"type":"ATTR","ticket":20,"id":"sc_r1a1"}||{"parentId":"sc_r1","key":"Designator","value":"R1"}|
 {"type":"ATTR","ticket":21,"id":"sc_r1a2"}||{"parentId":"sc_r1","key":"Value","value":"4.7k"}|
-{"type":"ATTR","ticket":22,"id":"sc_r1a3"}||{"parentId":"sc_r1","key":"Footprint","value":"fp_R1"}|
+{"type":"ATTR","ticket":22,"id":"sc_r1a3"}||{"parentId":"sc_r1","key":"Footprint","value":"5b9c0c9f42a20be8"}|
